@@ -10,8 +10,13 @@ if (Debugger::$showBar && PHP_SAPI !== 'cli' && class_exists(TracyExtensionLoade
 }
 
 $app->register('db', PDO::class, [
-    'mysql:host=' . $config['database']['host'] . ';dbname=' . $config['database']['dbname'] . ';charset=utf8mb4',
-    $config['database']['user'],
-    $config['database']['password'],
-    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
-]);
+    'sqlite:' . $config['database']['path'],
+    null,
+    null,
+    [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READWRITE,
+    ],
+], function (PDO $db) {
+    $db->exec('PRAGMA foreign_keys = ON');
+});

@@ -1,5 +1,4 @@
-USE example;
+-- Legacy SQLite databases only; users.sql and tasky.db already include this column.
 
 ALTER TABLE users
-    ADD COLUMN active BOOLEAN NOT NULL DEFAULT TRUE,
-    ADD CONSTRAINT chk_users_active CHECK (active IN (FALSE, TRUE));
+    ADD COLUMN active BOOLEAN NOT NULL DEFAULT TRUE CHECK (active IN (FALSE, TRUE));

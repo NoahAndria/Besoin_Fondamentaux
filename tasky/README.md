@@ -3,20 +3,12 @@
 ## Run
 
 1. Install PHP dependencies with `composer install`.
-2. Import the MySQL schema and development accounts:
-
-   ```sh
-   mysql -u root -p < sql/users.sql
-   mysql -u root -p < sql/tasks.sql
-   ```
-
-   The script creates the `example` database, `roles` and `users` tables. If you use
-   another database name, change both SQL scripts and `app/config/config.php`.
-   Re-running the script preserves existing accounts and passwords.
-   `tasks.sql` creates `tasks` and `task_details` with three demo tasks and nine
-   details. Import it once: importing it again adds another set of demo tasks.
-3. Set your MySQL credentials in `app/config/config.php`. Use `config_sample.php`
-   if the local config is missing. PHP needs the `pdo_mysql` extension.
+2. Use the included SQLite database at `sql/tasky.db`. It contains `roles`, `users`,
+   `tasks` and `task_details`, with three development accounts, three demo tasks
+   and nine details. No database server or import is needed.
+3. `app/config/config.php` points to that file. Use `config_sample.php` if the local
+   config is missing. PHP needs `pdo_sqlite`; the database file and its `sql/`
+   directory must be writable by the PHP process. Serve only the `public/` directory.
 4. Run `composer start` and open http://localhost:8000/login.
 
 | Email | Password | Role | Redirect |
@@ -26,19 +18,23 @@
 | user2@example.com | User123! | USER | /user-page |
 
 These are public development credentials; remove these accounts before deployment.
-`config.php` is currently tracked; keep real database credentials out of commits.
+The included database contains only demo data. Keep databases with real user data
+out of commits.
 
-## Existing database: add active accounts
+## Rebuild a fresh database
 
-If you already imported the earlier users schema, run this migration once before
-using this version (fresh databases already get the column from `users.sql`):
+To create a separate SQLite database from the SQL files (requires the `sqlite3` CLI):
 
 ```sh
-mysql -u root -p < sql/add_user_active.sql
+sqlite3 sql/tasky-new.db < sql/users.sql
+sqlite3 sql/tasky-new.db < sql/tasks.sql
 ```
 
-Existing users default to active. Change `USE example` in the migration if needed.
-The boolean CHECK constraint requires MySQL 8.0.16 or newer for enforcement.
+Point the config's `database.path` at the new file to use it. Re-running `users.sql`
+preserves existing accounts and passwords; re-running `tasks.sql` appends demo tasks.
+`add_user_active.sql` is only for a legacy SQLite users table missing `active`;
+fresh databases already include that column. These files do not migrate live MySQL data.
+
 Admins see a Users sidebar link at `/admin/users`, with one Activate/Deactivate
 button per account. Your own button is disabled to prevent locking yourself out.
 Inactive accounts cannot log in, and existing sessions lose access on their next
@@ -72,9 +68,10 @@ session ID. Registration, password recovery and login rate limiting are not impl
 composer test
 ```
 
-The smoke test uses an isolated SQLite fixture (`pdo_sqlite` required) to check
+The smoke test checks the configured database connection and integrity, then imports
+the SQLite SQL files into an isolated in-memory database to check
 password verification, login/logout, redirects, role protection, admin user toggles,
 inactive login/session rejection, task lists,
 task details, empty states and HTML escaping.
-It does not import the MySQL schema into your database.
+It does not modify your configured database.
 Open `tests/login-validation.html` in a browser to run the JavaScript checks.

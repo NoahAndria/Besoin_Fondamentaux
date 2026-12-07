@@ -19,12 +19,8 @@ $app->set('flight.content_length', false);
 $app->set('csp_nonce', bin2hex(random_bytes(16)));
 
 return [
-    // Import sql/users.sql, then set your MySQL credentials here.
     'database' => [
-        'host' => '127.0.0.1',
-        'dbname' => 'example',
-        'user' => 'root',
-        'password' => '',
+        'path' => PROJECT_ROOT . '/sql/tasky.db',
     ],
     'runway' => [
         'index_root' => 'public/index.php',
