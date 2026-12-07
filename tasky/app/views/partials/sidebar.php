@@ -1,0 +1,14 @@
+<aside class="sidebar">
+    <p><strong>Task manager</strong></p>
+    <nav aria-label="Main navigation">
+        <a href="/">My account</a>
+        <a href="/tasks">Tasks</a>
+        <?php if ($_SESSION['user']['role'] === 'ADMIN'): ?>
+            <a href="/admin/users">Users</a>
+        <?php endif; ?>
+    </nav>
+    <form method="post" action="/logout">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+        <button type="submit">Log out</button>
+    </form>
+</aside>
