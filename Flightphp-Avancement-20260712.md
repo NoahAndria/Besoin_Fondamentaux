@@ -5,15 +5,16 @@
 
 ## Identité du binôme
 
-| Champ | Valeur |
-|---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Champ                                       | Valeur                                                |
+| ------------------------------------------- | ----------------------------------------------------- |
+| Membre 1 (nom, prénom)                      | NoahAndria                                            |
+| ETU 1 (numéro étudiant du membre 1)         | 3915                                                  |
+| Membre 2 (nom, prénom)                      | uchi-fiti                                             |
+| ETU 2 (numéro étudiant du membre 2)         | 4171                                                  |
+| Contexte choisi (gargote, papeterie, autre) | gestion de tâches dans une équipe                     |
+| Nom du projet                               | tasky                                                 |
+| Adresse du dépôt Git                        | https://github.com/NoahAndria/Besoin_Fondamentaux.git |
+
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -21,26 +22,26 @@
 
 ## Vue d'ensemble
 
-| # | Étape | Statut | Date de fin |
-|---|---|---|---|
-| 1 | Organisation du binôme | À faire | … |
-| 2 | Environnement installé | À faire | … |
-| 3 | Premier « Hello » avec Flight | À faire | … |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| #   | Étape                                                | Statut  | Date de fin |
+| --- | ---------------------------------------------------- | ------- | ----------- |
+| 1   | Organisation du binôme                               | À faire | …           |
+| 2   | Environnement installé                               | Terminé | …           |
+| 3   | Premier « Hello » avec Flight                        | Terminé | …           |
+| 4   | Cahier des charges lu et note de recherche commencée | À faire | …           |
+| 5   | Modèle de données et base SQLite                     | À faire | …           |
+| 6   | Première entité de bout en bout (clients)            | Terminé | …           |
+| 7   | Authentification et rôles                            | Terminé | …           |
+| 8   | Maquettes et retours visuels                         | À faire | …           |
+| 9   | Jalon de fin de séance                               | À faire | …           |
 
 ---
 
 ## Étape 1 : Organisation du binôme
 
-- [ ] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [x] Contexte et nom du projet choisis
+- [x] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] `.gitignore` en place (au minimum `vendor/`)
+- [x] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
 
@@ -50,9 +51,9 @@
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] PHP installé (version : 8.3.6)
+- [x] Composer installé (version : 2.7.1)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [ ] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
@@ -61,45 +62,45 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [x] Choix de départ : ~~minimal~~ / squelette (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+
 
 ---
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
+- [x] Cahier des charges lu par les deux membres
 - [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| ------ | -------- | ----------- | ------------ | -------------- |
+| …      | …        | …           | …            | …              |
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
-|---|---|---|
-| … | … | … |
+| ----- | ----------------------- | ---------------- |
+| …     | …                       | …                |
 
 ---
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
+- [x] Fichier `schema.sql` écrit
 - [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
@@ -111,15 +112,15 @@
 
 ## Étape 6 : Première entité de bout en bout (clients)
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Fonction                                            | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------- | ---- | ---- | -------------------------------------- |
+| Liste                                               | [x]  | …    | …                                      |
+| Pagination                                          | [ ]  | …    | …                                      |
+| Détail                                              | [ ]  | …    | …                                      |
+| Page 404 pour un identifiant inexistant             | [ ]  | …    | …                                      |
+| Formulaire de création avec validation côté serveur | [ ]  | …    | …                                      |
+| Modification                                        | [ ]  | …    | …                                      |
+| Suppression avec confirmation                       | [ ]  | …    | …                                      |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -129,13 +130,13 @@
 
 ## Étape 7 : Authentification et rôles
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Fonction                             | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------ | ---- | -------- | -------------------------------------- |
+| Inscription                          | [x]  | 05/12/26 | 3915                                   |
+| Connexion avec mot de passe haché    | [x ] | 05/12/26 | 3915                                   |
+| Déconnexion                          | [x]  | 05/12/26 | 3915                                   |
+| Protection des pages selon le rôle   | [x]  | 05/12/26 | 3915                                   |
+| Contrôle des droits sur chaque route | [ ]  | …        | …                                      |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
@@ -146,8 +147,8 @@
 ## Étape 8 : Maquettes et retours visuels
 
 - [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
 - [ ] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** …
