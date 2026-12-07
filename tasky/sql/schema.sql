@@ -30,9 +30,12 @@ CREATE TABLE IF NOT EXISTS task_details (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     task_id INTEGER NOT NULL,
     description TEXT NOT NULL,
+    completion_date TEXT DEFAULT NULL,
     CONSTRAINT fk_task_details_task FOREIGN KEY (task_id)
         REFERENCES tasks (id) ON DELETE CASCADE
 );
+
+CREATE INDEX IF NOT EXISTS idx_task_details_task ON task_details (task_id, id);
 
 -- =========================
 -- ROLES

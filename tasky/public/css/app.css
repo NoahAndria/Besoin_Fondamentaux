@@ -20,6 +20,13 @@ input, button { box-sizing: border-box; padding: 0.75rem; font: inherit; }
 input { width: 100%; border: 1px solid #6b7280; border-radius: 0.25rem; }
 button { border: 0; border-radius: 0.25rem; background: #1d4ed8; color: white; cursor: pointer; }
 button:hover { background: #1e40af; }
+.button { display: inline-block; padding: 0.75rem; border-radius: 0.25rem; text-decoration: none; }
+.button-danger { background: #b91c1c; color: white; }
+.button-danger:hover { background: #991b1b; }
+.button-success { background: #15803d; color: white; }
+.button-success:hover { background: #166534; }
+#task-title { font-size: 1.5rem; font-weight: bold; }
+.subtask-list { list-style: none; padding: 0; }
 .error { color: #b91c1c; }
 .empty-state { padding: 1.5rem; border: 1px dashed #9ca3af; border-radius: 0.5rem; background: #f9fafb; color: #4b5563; }
 .task-page li { margin: 0.75rem 0; }
@@ -37,6 +44,15 @@ a { color: #1d4ed8; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.75rem; border-bottom: 1px solid #d1d5db; text-align: left; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
+.actions, .task-row, .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.pagination { margin-top: 1.5rem; }
+.status { font-size: 0.875rem; font-weight: bold; }
+.subtask label { display: flex; align-items: center; gap: 0.75rem; overflow-wrap: anywhere; }
+.subtask input[type="checkbox"] { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: #1d4ed8; }
+.subtask small { margin-left: 2rem; }
+dialog { width: min(24rem, calc(100% - 4rem)); border: 1px solid #d1d5db; border-radius: 0.5rem; padding: 1.5rem; }
+dialog::backdrop { background: rgb(0 0 0 / 45%); }
+.task-row a:first-child { overflow-wrap: anywhere; }
 
 @media (max-width: 40rem) {
     .app-layout { grid-template-columns: minmax(0, 1fr); align-content: start; }

@@ -36,7 +36,7 @@ try {
 
 $db->exec("DELETE FROM task_details; DELETE FROM tasks;
     INSERT INTO tasks VALUES (1, 'Set up workspace'), (2, 'Prepare project launch'), (3, 'Empty task');
-    INSERT INTO task_details VALUES (1, 1, 'Buy a notebook.'), (2, 1, 'Configure the editor.'), (3, 2, 'Review requirements.');");
+    INSERT INTO task_details (id, task_id, description) VALUES (1, 1, 'Buy a notebook.'), (2, 1, 'Configure the editor.'), (3, 2, 'Review requirements.');");
 
 function request(string $method, string $url, array $data = []): array
 {
@@ -46,7 +46,7 @@ function request(string $method, string $url, array $data = []): array
     $_SERVER['REQUEST_URI'] = $url;
     $_SERVER['SCRIPT_NAME'] = '/index.php';
     $_POST = $data;
-    $_GET = [];
+    parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $_GET);
     $_SESSION['csrf_token'] = $_SESSION['csrf_token'] ?? bin2hex(random_bytes(32));
     Flight::map('db', function () use ($db) { return $db; });
     Flight::map('halt', function ($code, $message) { Flight::app()->_halt($code, $message, false); });
@@ -138,7 +138,7 @@ foreach ($accounts as $account) {
 $regularUserId = $db->query("SELECT id FROM users WHERE email = 'user@example.com'")->fetchColumn();
 $_SESSION['user'] = ['id' => $regularUserId, 'email' => 'user@example.com', 'role' => 'USER'];
 $db->exec("INSERT INTO tasks VALUES (4, '<script>alert(1)</script>');
-    INSERT INTO task_details VALUES (4, 4, '<script>alert(2)</script>');");
+    INSERT INTO task_details (id, task_id, description) VALUES (4, 4, '<script>alert(2)</script>');");
 $body = request('GET', '/tasks')[2];
 assert(strpos($body, '&lt;script&gt;alert(1)&lt;/script&gt;') !== false);
 assert(strpos($body, '<script>') === false);
@@ -197,6 +197,8 @@ $statement->execute(['user@example.com', $regularUserId]);
 request('POST', '/logout', ['csrf_token' => $_SESSION['csrf_token']]);
 request('GET', '/login');
 assert(request('POST', '/login', ['email' => 'user@example.com', 'password' => 'User123!', 'csrf_token' => $_SESSION['csrf_token']])[1]['Location'] === '/user-page');
+
+require __DIR__ . '/tasks.php';
 
 session_destroy();
 echo "Login, task and admin user smoke tests passed.\n";

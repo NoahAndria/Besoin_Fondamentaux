@@ -55,6 +55,30 @@ and includes logout. `/tasks` shows the shared task list in `app/views/tasks/ind
 Every logged-in user can view every task. Clicking a title opens `/tasks/{id}`;
 `TaskController` and `TaskRepository` load its details for `app/views/tasks/details.php`.
 Each detail belongs to one task through `task_details.task_id`.
+Every logged-in user can add, edit, complete and delete shared tasks. Add buttons
+open a dialog with one name field. Names are validated on the server as nonempty
+text of up to 200 characters. Deletion requires a confirmation dialog and a POST.
+Subtasks are fetched ten at a time on both the detail and edit pages. Save updates
+the task name and the current page of subtask names; save before changing edit pages.
+Checking a subtask sets `completion_date` to the current UTC time; unchecking clears
+it. A task is done when it has at least one subtask and every subtask is complete,
+including subtasks on other pages. Adding an unfinished subtask reopens the task.
+
+The included database already has completion tracking. For an older SQLite database,
+back it up and run this migration once (fresh schemas already contain the column):
+
+```sh
+sqlite3 -bail sql/tasky.db < sql/add_task_completion.sql
+```
+
+To add one task with 35 subtasks for testing the four pagination pages:
+
+```sh
+sqlite3 -bail sql/tasky.db < sql/pagination_test.sql
+```
+
+Each import adds a new test task with 35 unfinished subtasks.
+
 The login form is in
 `app/views/auth/login.php`. The shared CSS is in `public/css/app.css`.
 `public/js/login-validation.js` checks email format with `verifyIfMail(input)`
@@ -72,6 +96,7 @@ The smoke test checks the configured database connection and integrity, then imp
 the SQLite SQL files into an isolated in-memory database to check
 password verification, login/logout, redirects, role protection, admin user toggles,
 inactive login/session rejection, task lists,
-task details, empty states and HTML escaping.
+task details, empty states, HTML escaping, task/subtask creation, atomic edits,
+delete confirmation, completion dates, pagination and the completion migration.
 It does not modify your configured database.
 Open `tests/login-validation.html` in a browser to run the JavaScript checks.

@@ -15,6 +15,12 @@ $router->group('', function (Router $router) {
     $router->get('/user-page', [HomeController::class, 'showUserPage']);
     $router->get('/admin-page', [HomeController::class, 'showAdminPage']);
     $router->get('/tasks', [TaskController::class, 'index']);
+    $router->post('/tasks', [TaskController::class, 'create']);
+    $router->post('/tasks/@id:[0-9]+/details', [TaskController::class, 'addDetail']);
+    $router->post('/tasks/@id:[0-9]+/details/@detailId:[0-9]+/complete', [TaskController::class, 'complete']);
+    $router->get('/tasks/@id:[0-9]+/edit', [TaskController::class, 'edit']);
+    $router->post('/tasks/@id:[0-9]+/edit', [TaskController::class, 'edit']);
+    $router->post('/tasks/@id:[0-9]+/delete', [TaskController::class, 'delete']);
     $router->get('/tasks/@id:[0-9]+', [TaskController::class, 'show']);
     $router->get('/admin/users', [AdminUserController::class, 'index']);
     $router->post('/admin/users/@id:[1-9][0-9]*/toggle-active', [AdminUserController::class, 'toggleActive']);
