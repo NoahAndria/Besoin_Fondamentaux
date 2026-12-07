@@ -5,20 +5,36 @@ require __DIR__ . '/../vendor/autoload.php';
 session_save_path(sys_get_temp_dir());
 session_start(['use_cookies' => false, 'cache_limiter' => '']);
 
+$app = Flight::app();
+$config = require __DIR__ . '/../app/config/config.php';
+require __DIR__ . '/../app/config/services.php';
+$db = $app->db();
+assert($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite');
+assert($db->query('PRAGMA database_list')->fetch(PDO::FETCH_ASSOC)['file'] === realpath($config['database']['path']));
+assert((int) $db->query('PRAGMA foreign_keys')->fetchColumn() === 1);
+assert($db->query('PRAGMA integrity_check')->fetchColumn() === 'ok');
+assert($db->query('PRAGMA foreign_key_check')->fetchAll() === []);
+assert((int) $db->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN ('roles', 'users', 'tasks', 'task_details')")->fetchColumn() === 4);
+
 $db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-$db->exec("CREATE TABLE roles (id INTEGER PRIMARY KEY, label TEXT NOT NULL UNIQUE);
-    CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)), role_id INTEGER NOT NULL);
-    INSERT INTO roles VALUES (1, 'USER'), (2, 'ADMIN');");
+$db->exec(file_get_contents(__DIR__ . '/../sql/users.sql'));
+$db->exec(file_get_contents(__DIR__ . '/../sql/users.sql'));
+assert((int) $db->query('SELECT COUNT(*) FROM users')->fetchColumn() === 3);
 preg_match_all("/SELECT '([^']+)', '([^']+)', id\\s+FROM roles WHERE label = '(USER|ADMIN)'/", file_get_contents(__DIR__ . '/../sql/users.sql'), $accounts, PREG_SET_ORDER);
 assert(count($accounts) === 3);
-foreach ($accounts as $account) {
-    $statement = $db->prepare('INSERT INTO users (email, password_hash, role_id) SELECT ?, ?, id FROM roles WHERE label = ?');
-    $statement->execute([$account[1], $account[2], $account[3]]);
+assert($db->query("SELECT email FROM users WHERE email = 'ADMIN@EXAMPLE.COM'")->fetchColumn() === 'admin@example.com');
+
+$db->exec(file_get_contents(__DIR__ . '/../sql/tasks.sql'));
+assert((int) $db->query('SELECT COUNT(*) FROM tasks')->fetchColumn() === 3);
+assert($db->query('SELECT COUNT(*) FROM task_details GROUP BY task_id')->fetchAll(PDO::FETCH_COLUMN) === [3, 3, 3]);
+try {
+    $db->exec("INSERT INTO task_details (task_id, description) VALUES (999, 'Invalid task')");
+    assert(false, 'Foreign keys must reject orphan details.');
+} catch (PDOException $exception) {
+    assert($exception->getCode() === '23000');
 }
 
-$db->exec("PRAGMA foreign_keys = ON;
-    CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT NOT NULL);
-    CREATE TABLE task_details (id INTEGER PRIMARY KEY, task_id INTEGER NOT NULL REFERENCES tasks(id), description TEXT NOT NULL);
+$db->exec("DELETE FROM task_details; DELETE FROM tasks;
     INSERT INTO tasks VALUES (1, 'Set up workspace'), (2, 'Prepare project launch'), (3, 'Empty task');
     INSERT INTO task_details VALUES (1, 1, 'Buy a notebook.'), (2, 1, 'Configure the editor.'), (3, 2, 'Review requirements.');");
 
