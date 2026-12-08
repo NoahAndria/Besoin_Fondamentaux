@@ -24,7 +24,7 @@ body {
 
 a { color: inherit; text-underline-offset: .24em; }
 a:hover { color: var(--copper); }
-button, input { font: inherit; }
+button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: .65; cursor: wait; }
 :focus-visible { outline: 2px solid var(--copper); outline-offset: 4px; }
@@ -171,7 +171,7 @@ h1, h2 { overflow-wrap: anywhere; }
 .client-form { display: grid; gap: .45rem; }
 .client-form label { margin-top: .45rem; font-weight: 650; }
 .client-form small { color: var(--muted); font-weight: 450; }
-.client-form input:not([type="hidden"]) {
+.client-form input:not([type="hidden"]), .client-form select {
     width: 100%;
     min-height: 2.9rem;
     padding: .6rem .75rem;
@@ -183,6 +183,9 @@ h1, h2 { overflow-wrap: anywhere; }
 .client-form input[aria-invalid="true"] { border-color: #82371f; }
 .field-error { color: #82371f; font-size: .875rem; font-weight: 550; }
 .client-form .button { margin-top: .65rem; }
+.departure-filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); align-items: end; gap: 1rem; margin-bottom: 1.5rem; }
+.departure-filters > div { display: grid; gap: .45rem; }
+.departure-filters .button { margin-top: 0; }
 .auth-link { margin-top: 1.15rem; }
 .backoffice-link { color: var(--muted); font-size: .875rem; }
 

@@ -10,6 +10,7 @@ use app\controllers\CircuitController;
 use app\controllers\VehiculeController;
 use app\controllers\ReservationController;
 use app\controllers\AdminUserController;
+use app\controllers\DashboardController;
 use app\controllers\HomeController;
 use app\controllers\TaskController;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -32,6 +33,7 @@ $router->group('', function (Router $router) {
     $router->post('/client/profil/mot-de-passe', [ClientProfileController::class, 'password']);
     $router->get('/backoffice/login', [AuthController::class, 'showLogin']);
     $router->post('/backoffice/login', [AuthController::class, 'login']);
+    $router->get('/backoffice/dashboard', [DashboardController::class, 'index']);
     $router->get('/backoffice/circuits', [CircuitController::class, 'index']);
     $router->get('/backoffice/circuits/create', [CircuitController::class, 'create']);
     $router->post('/backoffice/circuits/create', [CircuitController::class, 'create']);

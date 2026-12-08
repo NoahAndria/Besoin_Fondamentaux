@@ -67,6 +67,7 @@ function request(string $method, string $url, array $data = []): array
 require __DIR__ . '/clients.php';
 require __DIR__ . '/client-profile.php';
 require __DIR__ . '/reservations.php';
+require __DIR__ . '/depart-filters.php';
 
 assert(request('GET', '/')[0] === 200);
 assert(request('GET', '/user-page')[1]['Location'] === '/backoffice/login');
@@ -218,6 +219,7 @@ require __DIR__ . '/circuits.php';
 require __DIR__ . '/vehicules.php';
 require __DIR__ . '/backoffice-clients.php';
 require __DIR__ . '/backoffice-reservations.php';
+require __DIR__ . '/dashboard.php';
 
 session_destroy();
 echo "Login, task and admin user smoke tests passed.\n";

@@ -9,6 +9,12 @@ The demo telephone numbers are `0300000001`, `0300000002`, and `0300000003`,
 with the password `test`. Telephone numbers remain text to preserve leading zeros.
 The public landing page is at `/` and registration is at `/inscription`.
 Clients arrive at `/client/departs` after signing in or registering.
+The departures list supports category and circuit filters, text search on the
+circuit, brand, or registration, and sorting by departure date or price. The GET
+parameters `categorie`, `circuit`, `recherche`, and `tri` keep selections in the URL
+so reloading, sharing the link, or using browser history restores the same list.
+For example: `/client/departs?categorie=2&circuit=1&recherche=Majunga&tri=prix`.
+An empty result explains that no departure matches and offers a reset link.
 Client logout submits to `/client/logout`. Client sessions do not grant backoffice
 access; signing into either area replaces the previous login.
 
@@ -44,6 +50,13 @@ roles. It lists every reservation with its client, departure, vehicle, seats, an
 status. New reservations default to `envoye`; Annuler changes the status to `annule`
 without deleting the booking. Cancelled reservations release their seats, remain
 visible in the client's history, and cannot be restored by replaying their confirmation.
+
+Only administrators see the Dashboard sidebar link and can open
+`/backoffice/dashboard`. It displays all reservations, reservations created today
+in Madagascar time (both counts include cancellations), and total revenue from
+`envoye` reservations: seats × the circuit's current price, excluding cancellations.
+Booking prices are not stored separately, so changing a circuit price also changes
+the displayed revenue for earlier reservations. Empty totals display zero.
 
 These are public development credentials; remove these accounts before deployment.
 Keep databases with real user data out of commits.
