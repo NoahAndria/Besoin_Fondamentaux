@@ -51,6 +51,13 @@ status. New reservations default to `envoye`; Annuler changes the status to `ann
 without deleting the booking. Cancelled reservations release their seats, remain
 visible in the client's history, and cannot be restored by replaying their confirmation.
 
+Only administrators see the Dashboard sidebar link and can open
+`/backoffice/dashboard`. It displays all reservations, reservations created today
+in Madagascar time (both counts include cancellations), and total revenue from
+`envoye` reservations: seats × the circuit's current price, excluding cancellations.
+Booking prices are not stored separately, so changing a circuit price also changes
+the displayed revenue for earlier reservations. Empty totals display zero.
+
 These are public development credentials; remove these accounts before deployment.
 Keep databases with real user data out of commits.
 
