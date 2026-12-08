@@ -7,6 +7,7 @@
         <a href="/backoffice/circuits">Circuits</a>
         <a href="/backoffice/vehicules/create">Créer un véhicule</a>
         <a href="/backoffice/vehicules">Véhicules</a>
+        <a href="/backoffice/clients">Clients</a>
         <?php if ($_SESSION['user']['role'] === 'ADMIN'): ?>
             <a href="/admin/users">Users</a>
         <?php endif; ?>
