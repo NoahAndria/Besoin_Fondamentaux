@@ -1,26 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="/css/app.css">
-    <title>Client login</title>
-</head>
-<body>
-    <main>
-        <h1>Client login</h1>
+<?php
+$pageTitle = 'Connexion client';
+$activePage = 'login';
+require __DIR__ . '/../partials/client-header.php';
+?>
+<main class="shell auth-page">
+    <section class="panel auth-panel">
+        <h1>Connexion client</h1>
         <?php if ($error !== ''): ?>
-            <p class="error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+            <p class="form-error" role="alert"><?= $escape($error) ?></p>
         <?php endif; ?>
-        <form method="post" action="/login">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
-            <label for="tel">Telephone number</label>
-            <input id="tel" name="tel" type="tel" autocomplete="username" required value="<?= htmlspecialchars($tel, ENT_QUOTES, 'UTF-8') ?>">
-            <label for="password">Password</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required value="test">
-            <button type="submit">Log in</button>
+        <form class="client-form" method="post" action="/login">
+            <input type="hidden" name="csrf_token" value="<?= $escape($_SESSION['csrf_token']) ?>">
+            <label for="tel">Numéro de téléphone</label>
+            <input id="tel" name="tel" type="tel" autocomplete="username" required value="<?= $escape($tel) ?>">
+            <label for="password">Mot de passe</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button class="button button-primary" type="submit">Se connecter <span aria-hidden="true">→</span></button>
         </form>
-        <a href="/backoffice/login">Backoffice login</a>
-    </main>
+        <p class="auth-link">Première visite ? <a href="/inscription">Créer un compte</a></p>
+    </section>
+    <a class="backoffice-link" href="/backoffice/login">Accès au back-office</a>
+</main>
 </body>
 </html>

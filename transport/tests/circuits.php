@@ -25,7 +25,8 @@ $_SESSION = $savedSession;
 $circuits = new app\repositories\CircuitRepository($db);
 $original = $circuits->findById('1');
 $assignments = $db->query('SELECT * FROM circuit_vehicule WHERE id_circuit = 1')->fetchAll(PDO::FETCH_ASSOC);
-$reservations = $db->query('SELECT * FROM reservation WHERE id_circuit = 1')->fetchAll(PDO::FETCH_ASSOC);
+$reservationQuery = 'SELECT r.* FROM reservation r JOIN circuit_vehicule d ON d.id = r.id_depart WHERE d.id_circuit = 1';
+$reservations = $db->query($reservationQuery)->fetchAll(PDO::FETCH_ASSOC);
 $count = count($circuits->findAll());
 $valid = ['label' => 'Tana → Fianarantsoa', 'duree_estimee_minutes' => '360', 'prix_ar' => '0'];
 foreach (['/backoffice/circuits/create', '/backoffice/circuits/1/edit'] as $url) {
@@ -71,7 +72,7 @@ foreach (['/backoffice/circuits', '/backoffice/circuits/1/edit'] as $url) {
     assert(strpos($body, '&lt;script&gt;alert(1)&lt;/script&gt;') !== false && strpos($body, '<script>') === false);
 }
 assert($db->query('SELECT * FROM circuit_vehicule WHERE id_circuit = 1')->fetchAll(PDO::FETCH_ASSOC) === $assignments);
-assert($db->query('SELECT * FROM reservation WHERE id_circuit = 1')->fetchAll(PDO::FETCH_ASSOC) === $reservations);
+assert($db->query($reservationQuery)->fetchAll(PDO::FETCH_ASSOC) === $reservations);
 assert($db->query('PRAGMA foreign_key_check')->fetchAll() === []);
 assert(request('GET', '/backoffice/circuits/999/edit')[0] === 404);
 assert(request('POST', '/backoffice/circuits/999/edit', $valid + ['csrf_token' => $_SESSION['csrf_token']])[0] === 404);
