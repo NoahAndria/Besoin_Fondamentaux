@@ -26,4 +26,14 @@ class ClientRepository
         $statement->execute([$id]);
         return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
     }
+
+    public function create(string $name, string $tel, string $passwordHash): ?array
+    {
+        $statement = $this->pdo->prepare('
+            INSERT INTO client (nom, tel, mdp_hash) VALUES (?, ?, ?)
+            ON CONFLICT (tel) DO NOTHING
+        ');
+        $statement->execute([$name, $tel, $passwordHash]);
+        return $statement->rowCount() === 1 ? $this->findById($this->pdo->lastInsertId()) : null;
+    }
 }

@@ -64,8 +64,9 @@ function request(string $method, string $url, array $data = []): array
 }
 
 require __DIR__ . '/clients.php';
+require __DIR__ . '/reservations.php';
 
-assert(request('GET', '/')[1]['Location'] === '/login');
+assert(request('GET', '/')[0] === 200);
 assert(request('GET', '/user-page')[1]['Location'] === '/backoffice/login');
 assert(request('GET', '/admin-page')[1]['Location'] === '/backoffice/login');
 assert(request('GET', '/tasks')[1]['Location'] === '/backoffice/login');

@@ -1,0 +1,91 @@
+<?php
+
+namespace app\repositories;
+
+use PDO;
+
+class DepartRepository
+{
+    private PDO $pdo;
+
+    private const DEPARTS = "
+        SELECT d.id, d.depart, c.label AS circuit, c.duree_estimee_minutes, c.prix_ar,
+               v.immatriculation, v.wifi, v.disponible, v.nombre_places, m.libelle AS marque, ca.label AS categorie,
+               MAX(0, v.nombre_places - COALESCE(
+                   (SELECT SUM(r.nombre_places) FROM reservation r WHERE r.id_depart = d.id), 0
+               )) AS places_restantes,
+               d.depart > datetime('now', '+3 hours') AS a_venir
+        FROM circuit_vehicule d
+        JOIN circuit c ON c.id = d.id_circuit
+        JOIN vehicule v ON v.id = d.id_vehicule
+        JOIN marque m ON m.id = v.id_marque
+        JOIN categorie ca ON ca.id = v.id_categorie";
+
+    public function __construct(PDO $pdo)
+    {
+        $this->pdo = $pdo;
+    }
+
+    public function findUpcoming(): array
+    {
+        return $this->pdo->query(self::DEPARTS . "
+            WHERE d.depart > datetime('now', '+3 hours') AND v.disponible = 1
+            ORDER BY d.depart, d.id")->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findById(string $id): ?array
+    {
+        $statement = $this->pdo->prepare(self::DEPARTS . ' WHERE d.id = ?');
+        $statement->execute([$id]);
+        return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function reservationsForClient(int $clientId): array
+    {
+        $statement = $this->pdo->prepare("
+            SELECT r.id, r.id_depart, r.nombre_places, r.dateReservation,
+                   d.depart, c.label AS circuit, ca.label AS categorie
+            FROM reservation r
+            JOIN circuit_vehicule d ON d.id = r.id_depart
+            JOIN circuit c ON c.id = d.id_circuit
+            JOIN vehicule v ON v.id = d.id_vehicule
+            JOIN categorie ca ON ca.id = v.id_categorie
+            WHERE r.id_reserveur = ?
+            ORDER BY d.depart > datetime('now', '+3 hours') DESC, d.depart, r.id DESC
+        ");
+        $statement->execute([$clientId]);
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function reserve(string $id, int $clientId, int $places, string $token): bool
+    {
+        // SQLite sérialise les écritures. Le contrôle et l'insertion partagent la même instruction.
+        $statement = $this->pdo->prepare("
+            INSERT INTO reservation (id_reserveur, id_depart, nombre_places, confirmation_token, dateReservation)
+            SELECT :client, d.id, :places, :token, datetime('now', '+3 hours')
+            FROM circuit_vehicule d
+            JOIN vehicule v ON v.id = d.id_vehicule
+            WHERE d.id = :depart AND v.disponible = 1 AND d.depart > datetime('now', '+3 hours')
+                AND :places BETWEEN 1 AND v.nombre_places - COALESCE(
+                    (SELECT SUM(r.nombre_places) FROM reservation r WHERE r.id_depart = d.id), 0
+                )
+            ON CONFLICT (confirmation_token) DO NOTHING
+        ");
+        $statement->bindValue(':client', $clientId, PDO::PARAM_INT);
+        $statement->bindValue(':places', $places, PDO::PARAM_INT);
+        $statement->bindValue(':token', $token);
+        $statement->bindValue(':depart', $id);
+        $statement->execute();
+        if ($statement->rowCount() === 1) {
+            return true;
+        }
+
+        // Une confirmation répétée après la première insertion redirige vers la même réservation.
+        $statement = $this->pdo->prepare('
+            SELECT 1 FROM reservation
+            WHERE confirmation_token = ? AND id_reserveur = ? AND id_depart = ? AND nombre_places = ?
+        ');
+        $statement->execute([$token, $clientId, $id, $places]);
+        return (bool) $statement->fetchColumn();
+    }
+}

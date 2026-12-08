@@ -2,20 +2,13 @@
 
 ## Run
 
-1. Install PHP dependencies with `composer install`.
-2. Use the included SQLite database at `sql/tasky.db`. It contains `roles`, `users`,
-   `tasks` and `task_details`, with three development accounts, three demo tasks
-   and nine details. No database server or import is needed.
-3. `app/config/config.php` points to that file. Use `config_sample.php` if the local
-   config is missing. PHP needs `pdo_sqlite`; the database file and its `sql/`
-   directory must be writable by the PHP process. Serve only the `public/` directory.
-4. Run `composer start` and open http://localhost:8000/login for clients.
-   Backoffice users log in at http://localhost:8000/backoffice/login.
+Follow the [local startup guide](../README.md) to install dependencies, prepare the SQLite database and run the server.
 
 Client login uses `client.tel` and checks the password against `client.mdp_hash`.
-The demo telephone numbers are `0300000001`, `0300000002`, and `0300000003`;
-their password is `test`, prefilled in the form. Telephone numbers remain text to
-preserve leading zeros. After login, `/` shows the client's name and telephone number.
+The demo telephone numbers are `0300000001`, `0300000002`, and `0300000003`,
+with the password `test`. Telephone numbers remain text to preserve leading zeros.
+The public landing page is at `/` and registration is at `/inscription`.
+Clients arrive at `/client/departs` after signing in or registering.
 Client logout submits to `/client/logout`. Client sessions do not grant backoffice
 access; signing into either area replaces the previous login.
 
@@ -37,12 +30,11 @@ Changes preserve the circuit ID and its existing vehicle assignments and reserva
 Vehicle creation and listing are available from the same sidebar at
 `/backoffice/vehicules/create` and `/backoffice/vehicules`. Each vehicle can be edited
 with its registration, existing brand and category, Wi-Fi, and availability.
-Registration numbers must be unique regardless of case. Both backoffice roles have
-access; edits keep the vehicle ID, circuit assignments, and reservations.
+Registration numbers must be unique regardless of case. Both backoffice roles can
+set the number of seats. Edits keep the vehicle ID, circuit assignments, and reservations.
 
 These are public development credentials; remove these accounts before deployment.
-The included database contains only demo data. Keep databases with real user data
-out of commits.
+Keep databases with real user data out of commits.
 
 ## Rebuild a fresh database
 
@@ -117,7 +109,7 @@ The backoffice login is at `/backoffice/login` (GET and POST). The login form is
 `public/js/login-validation.js` checks email format with `verifyIfMail(input)`
 and checks for a nonempty password with `verifyPassword(input)` before submission.
 Logout uses a POST form. Forms include a session token, and login renews the
-session ID. Registration, password recovery and login rate limiting are not implemented.
+session ID. Client registration uses a name, telephone number, and hashed password.
 
 ## Check
 

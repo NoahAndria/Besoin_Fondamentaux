@@ -2,6 +2,7 @@
 
 use app\controllers\AuthController;
 use app\controllers\ClientAuthController;
+use app\controllers\ClientDepartController;
 use app\controllers\CircuitController;
 use app\controllers\VehiculeController;
 use app\controllers\AdminUserController;
@@ -14,7 +15,13 @@ $router->group('', function (Router $router) {
     $router->get('/', [HomeController::class, 'showHome']);
     $router->get('/login', [ClientAuthController::class, 'showLogin']);
     $router->post('/login', [ClientAuthController::class, 'login']);
+    $router->get('/inscription', [ClientAuthController::class, 'register']);
+    $router->post('/inscription', [ClientAuthController::class, 'register']);
     $router->post('/client/logout', [ClientAuthController::class, 'logout']);
+    $router->get('/client/departs', [ClientDepartController::class, 'index']);
+    $router->get('/client/departs/@id:[1-9][0-9]*', [ClientDepartController::class, 'show']);
+    $router->post('/client/departs/@id:[1-9][0-9]*/reserver', [ClientDepartController::class, 'reserve']);
+    $router->get('/client/reservations', [ClientDepartController::class, 'reservations']);
     $router->get('/backoffice/login', [AuthController::class, 'showLogin']);
     $router->post('/backoffice/login', [AuthController::class, 'login']);
     $router->get('/backoffice/circuits', [CircuitController::class, 'index']);

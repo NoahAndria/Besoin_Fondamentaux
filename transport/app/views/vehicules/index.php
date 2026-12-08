@@ -18,7 +18,7 @@
                 <div class="table-scroll">
                     <table>
                         <thead>
-                            <tr><th scope="col">Immatriculation</th><th scope="col">Marque</th><th scope="col">Catégorie</th><th scope="col">Wi-Fi</th><th scope="col">Disponible</th><th scope="col">Action</th></tr>
+                            <tr><th scope="col">Immatriculation</th><th scope="col">Marque</th><th scope="col">Catégorie</th><th scope="col">Places</th><th scope="col">Wi-Fi</th><th scope="col">Disponible</th><th scope="col">Action</th></tr>
                         </thead>
                         <tbody>
                             <?php foreach ($vehicules as $vehicule): ?>
@@ -26,6 +26,7 @@
                                     <td><?= htmlspecialchars($vehicule['immatriculation'], ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><?= htmlspecialchars($vehicule['marque'], ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><?= htmlspecialchars($vehicule['categorie'], ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td><?= $vehicule['nombre_places'] ?? 'À renseigner' ?></td>
                                     <td><?= $vehicule['wifi'] ? 'Oui' : 'Non' ?></td>
                                     <td><?= $vehicule['disponible'] ? 'Oui' : 'Non' ?></td>
                                     <td><a class="button button-success" href="/backoffice/vehicules/<?= htmlspecialchars($vehicule['id'], ENT_QUOTES, 'UTF-8') ?>/edit" aria-label="Modifier <?= htmlspecialchars($vehicule['immatriculation'], ENT_QUOTES, 'UTF-8') ?>">Modifier</a></td>

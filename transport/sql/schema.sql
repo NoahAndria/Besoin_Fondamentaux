@@ -63,8 +63,6 @@ CREATE TABLE circuit (
         CHECK (typeof(duree_estimee_minutes) = 'integer' AND duree_estimee_minutes > 0),
     prix_ar INTEGER NOT NULL
         CHECK (typeof(prix_ar) = 'integer' AND prix_ar >= 0),
-    -- Départ du bus en heure locale, au format AAAA-MM-JJ HH:MM:SS.
-    
     UNIQUE (label)
 );
 
@@ -74,24 +72,32 @@ CREATE TABLE vehicule (
     id_marque INTEGER NOT NULL REFERENCES marque(id),
     id_categorie INTEGER NOT NULL REFERENCES categorie(id),
     wifi INTEGER NOT NULL DEFAULT 0 CHECK (wifi IN (0, 1)),
-    disponible INTEGER NOT NULL DEFAULT 1 CHECK (disponible IN (0, 1))
+    disponible INTEGER NOT NULL DEFAULT 1 CHECK (disponible IN (0, 1)),
+    nombre_places INTEGER CHECK (nombre_places IS NULL OR (typeof(nombre_places) = 'integer' AND nombre_places > 0))
 );
 
 CREATE TABLE circuit_vehicule (
     id INTEGER PRIMARY KEY,
     id_vehicule INTEGER NOT NULL REFERENCES vehicule(id),
     id_circuit INTEGER NOT NULL REFERENCES circuit(id),
+    -- Date et heure du départ à Madagascar.
     depart TEXT NOT NULL CHECK (datetime(depart, '+0 seconds') IS depart),
-    UNIQUE (id_vehicule, id_circuit)
+    UNIQUE (id_vehicule, id_circuit, depart)
 );
 
 CREATE TABLE reservation (
     id INTEGER PRIMARY KEY,
     id_reserveur INTEGER NOT NULL REFERENCES client(id),
-    id_vehicule INTEGER NOT NULL,
-    id_circuit INTEGER NOT NULL,
+    id_depart INTEGER NOT NULL REFERENCES circuit_vehicule(id),
+    nombre_places INTEGER NOT NULL DEFAULT 1 CHECK (typeof(nombre_places) = 'integer' AND nombre_places > 0),
+    confirmation_token TEXT UNIQUE,
     -- Date et heure de la réservation en heure locale de Madagascar.
     dateReservation TEXT NOT NULL
         CHECK (datetime(dateReservation, '+0 seconds') IS dateReservation)
 );
+
+CREATE INDEX idx_depart_date ON circuit_vehicule (depart);
+CREATE INDEX idx_reservation_depart ON reservation (id_depart);
+CREATE INDEX idx_reservation_client ON reservation (id_reserveur);
+
 COMMIT;
