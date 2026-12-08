@@ -2,6 +2,7 @@
 
 use app\controllers\AuthController;
 use app\controllers\ClientAuthController;
+use app\controllers\CircuitController;
 use app\controllers\AdminUserController;
 use app\controllers\HomeController;
 use app\controllers\TaskController;
@@ -15,6 +16,11 @@ $router->group('', function (Router $router) {
     $router->post('/client/logout', [ClientAuthController::class, 'logout']);
     $router->get('/backoffice/login', [AuthController::class, 'showLogin']);
     $router->post('/backoffice/login', [AuthController::class, 'login']);
+    $router->get('/backoffice/circuits', [CircuitController::class, 'index']);
+    $router->get('/backoffice/circuits/create', [CircuitController::class, 'create']);
+    $router->post('/backoffice/circuits/create', [CircuitController::class, 'create']);
+    $router->get('/backoffice/circuits/@id:[1-9][0-9]*/edit', [CircuitController::class, 'edit']);
+    $router->post('/backoffice/circuits/@id:[1-9][0-9]*/edit', [CircuitController::class, 'edit']);
     $router->post('/logout', [AuthController::class, 'logout']);
     $router->get('/user-page', [HomeController::class, 'showUserPage']);
     $router->get('/admin-page', [HomeController::class, 'showAdminPage']);
