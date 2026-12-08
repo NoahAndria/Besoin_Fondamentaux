@@ -110,7 +110,7 @@ Un utilisateur ouvre la réservation d'un autre, erreur.
 
 ## Étape 4 : Formulaires complets
 
-- [x] Message d'erreur affiché près du champ concerné
+- [ ] Message d'erreur affiché près du champ concerné
 - [ ] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
 - [x] Validation côté serveur au moins aussi stricte que côté client
@@ -127,7 +127,7 @@ Un utilisateur ouvre la réservation d'un autre, erreur.
 - [ ] Champ `deleted_at` présent sur les entités concernées
 - [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [ ] Les listes et les recherches ignorent les lignes supprimées
-- [x] Suppression définitive réservée à l'administrateur
+- [ ] Suppression définitive réservée à l'administrateur
 - [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
