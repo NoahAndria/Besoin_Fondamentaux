@@ -26,14 +26,16 @@ out of commits.
 To create a separate SQLite database from the SQL files (requires the `sqlite3` CLI):
 
 ```sh
-sqlite3 sql/tasky-new.db < sql/users.sql
-sqlite3 sql/tasky-new.db < sql/tasks.sql
+sqlite3 -bail sql/tasky-new.db < sql/schema.sql
+sqlite3 -bail sql/tasky-new.db < sql/seed.sql
 ```
 
-Point the config's `database.path` at the new file to use it. Re-running `users.sql`
-preserves existing accounts and passwords; re-running `tasks.sql` appends demo tasks.
-`add_user_active.sql` is only for a legacy SQLite users table missing `active`;
-fresh databases already include that column. These files do not migrate live MySQL data.
+Point the config's `database.path` at the new file to use it. `schema.sql` contains
+only tables and indexes, including `active` and `completion_date`. `seed.sql` contains
+the roles, development accounts, three demo tasks, a pagination task with 35 subtasks,
+and service bus demo data. The bus tables are also defined in `schema.sql`.
+Run the seed once on a fresh database; it is not safe to repeat. These files initialize
+new databases and do not migrate existing SQLite schemas or live MySQL data.
 
 Admins see a Users sidebar link at `/admin/users`, with one Activate/Deactivate
 button per account. Your own button is disabled to prevent locking yourself out.
@@ -64,20 +66,26 @@ Checking a subtask sets `completion_date` to the current UTC time; unchecking cl
 it. A task is done when it has at least one subtask and every subtask is complete,
 including subtasks on other pages. Adding an unfinished subtask reopens the task.
 
-The included database already has completion tracking. For an older SQLite database,
-back it up and run this migration once (fresh schemas already contain the column):
+The included database already has completion tracking. For an older SQLite database
+missing `completion_date`, back it up and run this migration once:
 
 ```sh
-sqlite3 -bail sql/tasky.db < sql/add_task_completion.sql
+sqlite3 -bail sql/tasky.db <<'SQL'
+BEGIN TRANSACTION;
+ALTER TABLE task_details ADD COLUMN completion_date TEXT DEFAULT NULL;
+CREATE INDEX IF NOT EXISTS idx_task_details_task ON task_details (task_id, id);
+COMMIT;
+SQL
 ```
 
-To add one task with 35 subtasks for testing the four pagination pages:
+For a legacy users table missing `active`, back it up and run once:
 
 ```sh
-sqlite3 -bail sql/tasky.db < sql/pagination_test.sql
+sqlite3 -bail sql/tasky.db "ALTER TABLE users ADD COLUMN active BOOLEAN NOT NULL DEFAULT TRUE CHECK (active IN (FALSE, TRUE));"
 ```
 
-Each import adds a new test task with 35 unfinished subtasks.
+Fresh databases initialized with `schema.sql` and `seed.sql` include a task named
+`Pagination test (35 subtasks)` for testing the four pagination pages.
 
 The login form is in
 `app/views/auth/login.php`. The shared CSS is in `public/css/app.css`.
@@ -97,6 +105,6 @@ the SQLite SQL files into an isolated in-memory database to check
 password verification, login/logout, redirects, role protection, admin user toggles,
 inactive login/session rejection, task lists,
 task details, empty states, HTML escaping, task/subtask creation, atomic edits,
-delete confirmation, completion dates, pagination and the completion migration.
+delete confirmation, completion dates, pagination, and the schema/seed separation.
 It does not modify your configured database.
 Open `tests/login-validation.html` in a browser to run the JavaScript checks.

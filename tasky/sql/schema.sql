@@ -37,71 +37,60 @@ CREATE TABLE IF NOT EXISTS task_details (
 
 CREATE INDEX IF NOT EXISTS idx_task_details_task ON task_details (task_id, id);
 
--- =========================
--- ROLES
--- =========================
+-- SERVICE BUS
 
-INSERT INTO roles (label)
-VALUES ('USER'), ('ADMIN')
-ON CONFLICT (label) DO NOTHING;
+CREATE TABLE IF NOT EXISTS client (
+    id INTEGER PRIMARY KEY,
+    nom TEXT NOT NULL,
+    tel TEXT NOT NULL UNIQUE,
+    mdp_hash TEXT NOT NULL
+);
 
--- =========================
--- DEVELOPMENT ACCOUNTS
--- =========================
+CREATE TABLE IF NOT EXISTS marque (
+    id INTEGER PRIMARY KEY,
+    libelle TEXT NOT NULL UNIQUE
+);
 
--- admin@example.com / Admin123!
+CREATE TABLE IF NOT EXISTS categorie (
+    id INTEGER PRIMARY KEY,
+    label TEXT NOT NULL UNIQUE
+);
 
-INSERT INTO users (email, password_hash, role_id)
-SELECT
-    'admin@example.com',
-    '$2y$10$2RjVED0qT9BqFHfh25fRiuwC9jsICKHlL.n1eS1sVyHQ2k3CQt7rC',
-    id
-FROM roles WHERE label = 'ADMIN'
-ON CONFLICT (email) DO NOTHING;
+CREATE TABLE IF NOT EXISTS circuit (
+    id INTEGER PRIMARY KEY,
+    label TEXT NOT NULL UNIQUE,
+    duree_estimee_minutes INTEGER NOT NULL
+        CHECK (typeof(duree_estimee_minutes) = 'integer' AND duree_estimee_minutes > 0),
+    prix_ar INTEGER NOT NULL
+        CHECK (typeof(prix_ar) = 'integer' AND prix_ar >= 0)
+);
 
--- user@example.com / User123!
+CREATE TABLE IF NOT EXISTS vehicule (
+    id INTEGER PRIMARY KEY,
+    immatriculation TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    id_marque INTEGER NOT NULL REFERENCES marque(id),
+    id_categorie INTEGER NOT NULL REFERENCES categorie(id),
+    wifi INTEGER NOT NULL DEFAULT 0 CHECK (wifi IN (0, 1)),
+    disponible INTEGER NOT NULL DEFAULT 1 CHECK (disponible IN (0, 1))
+);
 
-INSERT INTO users (email, password_hash, role_id)
-SELECT
-    'user@example.com',
-    '$2y$10$6CBNPCwebKNJYbI/sL6nyOBr91OdwOcRnPzS8oiHqVfM0gZ3hd/Uq',
-    id
-FROM roles WHERE label = 'USER'
-ON CONFLICT (email) DO NOTHING;
+CREATE TABLE IF NOT EXISTS circuit_vehicule (
+    id INTEGER PRIMARY KEY,
+    id_vehicule INTEGER NOT NULL REFERENCES vehicule(id),
+    id_circuit INTEGER NOT NULL REFERENCES circuit(id),
+    UNIQUE (id_vehicule, id_circuit)
+);
 
--- user2@example.com / User123!
-
-INSERT INTO users (email, password_hash, role_id)
-SELECT
-    'user2@example.com',
-    '$2y$10$6CBNPCwebKNJYbI/sL6nyOBr91OdwOcRnPzS8oiHqVfM0gZ3hd/Uq',
-    id
-FROM roles WHERE label = 'USER'
-ON CONFLICT (email) DO NOTHING;
-
--- =========================
--- SAMPLE TASKS
--- =========================
-
-INSERT INTO tasks (title) VALUES ('Set up workspace');
-
-INSERT INTO task_details (task_id, description) VALUES
-    ((SELECT MAX(id) FROM tasks), 'Buy a notebook and office supplies.'),
-    ((SELECT MAX(id) FROM tasks), 'Configure the code editor.'),
-    ((SELECT MAX(id) FROM tasks), 'Install the project dependencies.');
-
-INSERT INTO tasks (title) VALUES ('Prepare project launch');
-
-INSERT INTO task_details (task_id, description) VALUES
-    ((SELECT MAX(id) FROM tasks), 'Review the project requirements.'),
-    ((SELECT MAX(id) FROM tasks), 'Configure the development database.'),
-    ((SELECT MAX(id) FROM tasks), 'Write a quick start guide.');
-
-INSERT INTO tasks (title) VALUES ('Plan weekly work');
-
-INSERT INTO task_details (task_id, description) VALUES
-    ((SELECT MAX(id) FROM tasks), 'List the priorities for this week.'),
-    ((SELECT MAX(id) FROM tasks), 'Schedule a team check-in.'),
-    ((SELECT MAX(id) FROM tasks), 'Prepare the meeting notes.');
+CREATE TABLE IF NOT EXISTS reservation (
+    id INTEGER PRIMARY KEY,
+    id_reserveur INTEGER NOT NULL REFERENCES client(id),
+    id_vehicule INTEGER NOT NULL,
+    id_circuit INTEGER NOT NULL,
+    -- Heure locale de Madagascar au format AAAA-MM-JJ HH:MM:SS.
+    depart TEXT NOT NULL CHECK (datetime(depart, '+0 seconds') IS depart),
+    -- Le véhicule doit être affecté au circuit choisi.
+    FOREIGN KEY (id_vehicule, id_circuit)
+        REFERENCES circuit_vehicule(id_vehicule, id_circuit)
+);
 
 COMMIT;

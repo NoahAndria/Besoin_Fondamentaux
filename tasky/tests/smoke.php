@@ -17,16 +17,24 @@ assert($db->query('PRAGMA foreign_key_check')->fetchAll() === []);
 assert((int) $db->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN ('roles', 'users', 'tasks', 'task_details')")->fetchColumn() === 4);
 
 $db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-$db->exec(file_get_contents(__DIR__ . '/../sql/users.sql'));
-$db->exec(file_get_contents(__DIR__ . '/../sql/users.sql'));
+$db->exec(file_get_contents(__DIR__ . '/../sql/schema.sql'));
+$db->exec(file_get_contents(__DIR__ . '/../sql/schema.sql'));
+foreach (['roles', 'users', 'tasks', 'task_details', 'client', 'marque', 'categorie', 'circuit', 'vehicule', 'circuit_vehicule', 'reservation'] as $table) {
+    assert((int) $db->query('SELECT COUNT(*) FROM ' . $table)->fetchColumn() === 0);
+}
+$db->exec(file_get_contents(__DIR__ . '/../sql/seed.sql'));
 assert((int) $db->query('SELECT COUNT(*) FROM users')->fetchColumn() === 3);
-preg_match_all("/SELECT '([^']+)', '([^']+)', id\\s+FROM roles WHERE label = '(USER|ADMIN)'/", file_get_contents(__DIR__ . '/../sql/users.sql'), $accounts, PREG_SET_ORDER);
+$accounts = $db->query('SELECT u.email, r.label AS role FROM users u JOIN roles r ON r.id = u.role_id ORDER BY u.id')->fetchAll(PDO::FETCH_ASSOC);
 assert(count($accounts) === 3);
 assert($db->query("SELECT email FROM users WHERE email = 'ADMIN@EXAMPLE.COM'")->fetchColumn() === 'admin@example.com');
 
-$db->exec(file_get_contents(__DIR__ . '/../sql/tasks.sql'));
-assert((int) $db->query('SELECT COUNT(*) FROM tasks')->fetchColumn() === 3);
-assert($db->query('SELECT COUNT(*) FROM task_details GROUP BY task_id')->fetchAll(PDO::FETCH_COLUMN) === [3, 3, 3]);
+assert((int) $db->query('SELECT COUNT(*) FROM tasks')->fetchColumn() === 4);
+assert($db->query('SELECT COUNT(*) FROM task_details GROUP BY task_id ORDER BY task_id')->fetchAll(PDO::FETCH_COLUMN) === [3, 3, 3, 35]);
+assert((int) $db->query('SELECT COUNT(*) FROM task_details WHERE completion_date IS NULL')->fetchColumn() === 44);
+assert((int) $db->query('SELECT COUNT(*) FROM client')->fetchColumn() === 3);
+assert((int) $db->query('SELECT COUNT(*) FROM vehicule')->fetchColumn() === 4);
+assert((int) $db->query('SELECT COUNT(*) FROM reservation')->fetchColumn() === 3);
+assert($db->query('PRAGMA foreign_key_check')->fetchAll() === []);
 try {
     $db->exec("INSERT INTO task_details (task_id, description) VALUES (999, 'Invalid task')");
     assert(false, 'Foreign keys must reject orphan details.');
@@ -80,18 +88,18 @@ $response = request('POST', '/login', ['email' => '<script>alert(1)</script>', '
 assert($response[0] === 401 && strpos($response[2], '<script>alert(1)</script>') === false);
 
 foreach ($accounts as $account) {
-    $role = $account[3];
+    $role = $account['role'];
     $page = $role === 'ADMIN' ? '/admin-page' : '/user-page';
     $oldId = session_id();
     $oldToken = $_SESSION['csrf_token'];
-    $response = request('POST', '/login', ['email' => ' ' . $account[1] . ' ', 'password' => $role === 'ADMIN' ? 'Admin123!' : 'User123!', 'csrf_token' => $oldToken]);
+    $response = request('POST', '/login', ['email' => ' ' . $account['email'] . ' ', 'password' => $role === 'ADMIN' ? 'Admin123!' : 'User123!', 'csrf_token' => $oldToken]);
     assert($response[0] === 303 && $response[1]['Location'] === $page);
     assert(session_id() !== $oldId && $_SESSION['csrf_token'] !== $oldToken);
     assert($_SESSION['user']['role'] === $role && !isset($_SESSION['user']['password_hash']));
     assert(request('GET', '/')[1]['Location'] === $page);
     assert(request('GET', '/login')[1]['Location'] === '/');
     $response = request('GET', $page);
-    assert($response[0] === 200 && strpos($response[2], $account[1]) !== false);
+    assert($response[0] === 200 && strpos($response[2], $account['email']) !== false);
     assert($response[1]['Cache-Control'] === 'no-store');
     assert(strpos($response[2], '<h1>My account</h1>') !== false);
     assert(strpos($response[2], '<dt>User ID</dt>') !== false && strpos($response[2], '<dd>' . $_SESSION['user']['id'] . '</dd>') !== false);

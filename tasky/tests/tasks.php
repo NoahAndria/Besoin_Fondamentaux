@@ -107,20 +107,12 @@ assert($tasks->findById($taskId) === null && $tasks->findDetails($taskId, 1) ===
 assert($tasks->findById($otherId) !== null);
 assert(request('POST', '/tasks/' . $taskId . '/details', $token + ['description' => 'Missing'])[0] === 404);
 
-$legacy = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-$legacy->exec("CREATE TABLE task_details (id INTEGER PRIMARY KEY, task_id INTEGER, description TEXT);
-    INSERT INTO task_details VALUES (1, 1, 'Keep me');");
-$legacy->exec(file_get_contents(__DIR__ . '/../sql/add_task_completion.sql'));
-assert($legacy->query('SELECT description, completion_date FROM task_details')->fetch(PDO::FETCH_ASSOC) === ['description' => 'Keep me', 'completion_date' => null]);
-$fresh = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-$fresh->exec(file_get_contents(__DIR__ . '/../sql/schema.sql'));
-assert((int) $fresh->query('SELECT COUNT(*) FROM task_details WHERE completion_date IS NULL')->fetchColumn() === 9);
-assert($fresh->query('PRAGMA foreign_key_check')->fetchAll() === []);
-
-$taskCount = count($tasks->findAll());
-$db->exec(file_get_contents(__DIR__ . '/../sql/pagination_test.sql'));
-$paginationId = (string) $db->query('SELECT MAX(id) FROM tasks')->fetchColumn();
-assert(count($tasks->findAll()) === $taskCount + 1);
+$db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$db->exec(file_get_contents(__DIR__ . '/../sql/schema.sql'));
+$db->exec(file_get_contents(__DIR__ . '/../sql/seed.sql'));
+$tasks = new app\repositories\TaskRepository($db);
+$paginationId = (string) $db->query("SELECT id FROM tasks WHERE title = 'Pagination test (35 subtasks)'")->fetchColumn();
+assert(count($tasks->findAll()) === 4);
 assert((int) $tasks->findById($paginationId)['detail_count'] === 35);
 foreach ([1 => 10, 2 => 10, 3 => 10, 4 => 5] as $page => $count) {
     $response = request('GET', '/tasks/' . $paginationId . '?page=' . $page);
@@ -130,4 +122,4 @@ foreach ([1 => 10, 2 => 10, 3 => 10, 4 => 5] as $page => $count) {
     assert(count($tasks->findDetails($paginationId, $page)) === $count);
 }
 assert($tasks->findDetails($paginationId, 4)[4]['description'] === 'Subtask 35');
-echo "Task creation, editing, confirmation, completion, pagination and migration tests passed.\n";
+echo "Task creation, editing, confirmation, completion and pagination tests passed.\n";

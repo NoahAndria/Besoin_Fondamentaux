@@ -1,3 +1,21 @@
+PRAGMA foreign_keys = ON;
+
+BEGIN TRANSACTION;
+
+-- =========================
+-- ROLES
+-- =========================
+
+INSERT INTO roles (label)
+VALUES ('USER'), ('ADMIN')
+ON CONFLICT (label) DO NOTHING;
+
+-- =========================
+-- DEVELOPMENT ACCOUNTS
+-- =========================
+
+-- admin@example.com / Admin123!
+
 INSERT INTO users (email, password_hash, role_id)
 SELECT
     'admin@example.com',
@@ -50,3 +68,58 @@ INSERT INTO task_details (task_id, description) VALUES
     ((SELECT MAX(id) FROM tasks), 'List the priorities for this week.'),
     ((SELECT MAX(id) FROM tasks), 'Schedule a team check-in.'),
     ((SELECT MAX(id) FROM tasks), 'Prepare the meeting notes.');
+
+-- PAGINATION SAMPLE
+
+INSERT INTO tasks (title) VALUES ('Pagination test (35 subtasks)');
+
+WITH RECURSIVE numbers(n) AS (
+    SELECT 1
+    UNION ALL
+    SELECT n + 1 FROM numbers WHERE n < 35
+)
+INSERT INTO task_details (task_id, description)
+SELECT (SELECT MAX(id) FROM tasks), 'Subtask ' || n FROM numbers ORDER BY n;
+
+-- SERVICE BUS DEMO DATA
+
+-- Mot de passe de démonstration commun : BusDemo2026!
+INSERT INTO client (id, nom, tel, mdp_hash) VALUES
+    (1, 'Client Démo A', '0300000001', '$2y$12$87yGkm4GtrKnsHet9IGBfeLgHqYt0gGKPUVGgTEbLRO5mZ/TXauUe'),
+    (2, 'Client Démo B', '0300000002', '$2y$12$2Od1Y/TEt9qioJqAfIq4AuxYKEJSansE/5V7.MSbZ5sP2SO8dgI2a'),
+    (3, 'Client Démo C', '0300000003', '$2y$12$h22QpGCQGSXhfwpXaiqp1ey7QzyNB/x/UY06WRvvanrMzTIvj66Bq');
+
+INSERT INTO marque (id, libelle) VALUES
+    (1, 'Mercedes-Benz'),
+    (2, 'Toyota'),
+    (3, 'Hyundai');
+
+INSERT INTO categorie (id, label) VALUES
+    (1, 'Simple'),
+    (2, 'Premium');
+
+INSERT INTO circuit (id, label, duree_estimee_minutes, prix_ar) VALUES
+    (1, 'Tana → Majunga', 600, 55000),
+    (2, 'Majunga → Tana', 600, 55000),
+    (3, 'Tana → Toamasina', 480, 45000),
+    (4, 'Tana → Antsirabe', 240, 20000);
+
+INSERT INTO vehicule (id, immatriculation, id_marque, id_categorie, wifi, disponible) VALUES
+    (1, 'BUS-DEMO-01', 1, 2, 1, 1),
+    (2, 'BUS-DEMO-02', 2, 1, 0, 1),
+    (3, 'BUS-DEMO-03', 3, 1, 0, 1),
+    (4, 'BUS-DEMO-04', 1, 2, 1, 0);
+
+INSERT INTO circuit_vehicule (id, id_vehicule, id_circuit) VALUES
+    (1, 1, 1),
+    (2, 1, 2),
+    (3, 2, 3),
+    (4, 3, 4),
+    (5, 4, 1);
+
+INSERT INTO reservation (id, id_reserveur, id_vehicule, id_circuit, depart) VALUES
+    (1, 1, 1, 1, '2027-01-12 07:00:00'),
+    (2, 2, 1, 1, '2027-01-12 07:00:00'),
+    (3, 3, 2, 3, '2027-01-13 06:30:00');
+
+COMMIT;
