@@ -1,0 +1,254 @@
+{
+  "main": {
+    "id": "d569a03ecb6f5f08",
+    "type": "split",
+    "children": [
+      {
+        "id": "ae702800c8688af2",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "4ca89b4c78a15d7f",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Flightphp-Avancement-20261208.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Flightphp-Avancement-20261208"
+            }
+          },
+          {
+            "id": "6f2af91dfcd78948",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Flightphp-Avancement-20261208.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Flightphp-Avancement-20261208"
+            }
+          }
+        ],
+        "currentTab": 1
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "e82b7cc404d007dd",
+    "type": "split",
+    "children": [
+      {
+        "id": "fd7cffccee340ece",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "11e2cbbf03000164",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "36f24c1bc68a6650",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "43522dcc8f32ebeb",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "b18c384ab0db426b",
+    "type": "split",
+    "children": [
+      {
+        "id": "0531537bf2ddb51d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "418e99d37f1eeaeb",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Flightphp-Avancement-20261208.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "327e9087bacefc01",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Flightphp-Avancement-20261208.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "7de0fc67754d407f",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "e6357646e274ed58",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "1a9348fab1049237",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Flightphp-Avancement-20261208.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "6f2af91dfcd78948",
+  "lastOpenFiles": [
+    "Prompt.md",
+    "transport/tests/archives.php",
+    "transport/tests/client-profile.php",
+    "transport/app/views/archives/delete.php",
+    "transport/app/views/archives/index.php",
+    "transport/app/views/archives",
+    "transport/app/controllers/ArchiveController.php",
+    "transport/app/repositories/ArchiveRepository.php",
+    "transport/sql/migrate-deleted-at.sql",
+    "transport/app/views/client/password.php",
+    "transport/app/views/client/profile.php",
+    "Flightphp-Avancement-20261208.md",
+    "reste-a-faire.md",
+    "transport/public/images/taxi-brousse-madagascar.webp",
+    "TODO.md",
+    "COMPREHENSION.md",
+    "Modification application.md",
+    "transport/vendor/tracy/tracy/examples/assets/arrow.png",
+    "transport/vendor/tracy/tracy/readme.md",
+    "transport/vendor/tracy/tracy/license.md",
+    "transport/vendor/nette/utils/license.md",
+    "transport/vendor/nette/utils/readme.md",
+    "transport/vendor/nette/php-generator/readme.md",
+    "transport/vendor/nette/php-generator/license.md",
+    "transport/vendor/flightphp/tracy-extensions/flight-var-data.png",
+    "transport/vendor/flightphp/tracy-extensions/flight-tracy-bar.png",
+    "transport/vendor/flightphp/tracy-extensions/README.md",
+    "transport/vendor/flightphp/tracy-extensions/flight-request.png",
+    "transport/vendor/flightphp/tracy-extensions/flight-db.png",
+    "transport/vendor/flightphp/runway/README.md",
+    "transport/vendor/flightphp/core/README.md",
+    "transport/vendor/flightphp/core/CONTRIBUTING.md",
+    "transport/vendor/adhocore/cli/README.md",
+    "transport/vendor/adhocore/cli/CHANGELOG.md",
+    "transport/sql/uchis-todo.md",
+    "transport/README.md",
+    "tasky/vendor/tracy/tracy/examples/assets/arrow.png",
+    "tasky/vendor/tracy/tracy/readme.md",
+    "tasky/vendor/tracy/tracy/license.md",
+    "tasky/vendor/nette/utils/readme.md",
+    "tasky/vendor/nette/php-generator/readme.md",
+    "tasky/vendor/nette/utils/license.md",
+    "tasky/vendor/flightphp/tracy-extensions/flight-tracy-bar.png",
+    "tasky/vendor/flightphp/tracy-extensions/flight-var-data.png",
+    "tasky/vendor/flightphp/tracy-extensions/flight-request.png"
+  ]
+}

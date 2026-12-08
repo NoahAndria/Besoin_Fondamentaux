@@ -1,0 +1,1 @@
+[2026-12-08 07-52-20] AssertionError: assert(strpos($body, $edited['tel']) !== false && strpos($body, '&lt;script&gt;alert(2)&lt;/script&gt;') !== false) #1 in /home/noah/S5/Mr Rojo/web-making-rules/transport/tests/backoffice-clients.php:74  @  CLI (PID: 2): tests/smoke.php  @@  exception--2026-12-08--07-52--1e5cef91a8.html
