@@ -48,4 +48,19 @@ class ClientRepository
         $statement->execute([$name, $tel, $id]);
         return $statement->rowCount() > 0;
     }
+
+    public function findPasswordHash(string $id): ?string
+    {
+        $statement = $this->pdo->prepare('SELECT mdp_hash FROM client WHERE id = ?');
+        $statement->execute([$id]);
+        $hash = $statement->fetchColumn();
+        return $hash === false ? null : $hash;
+    }
+
+    public function updatePassword(string $id, string $oldHash, string $newHash): bool
+    {
+        $statement = $this->pdo->prepare('UPDATE client SET mdp_hash = ? WHERE id = ? AND mdp_hash = ?');
+        $statement->execute([$newHash, $id, $oldHash]);
+        return $statement->rowCount() === 1;
+    }
 }

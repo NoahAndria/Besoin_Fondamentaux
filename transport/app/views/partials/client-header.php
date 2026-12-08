@@ -10,7 +10,7 @@ $availability = static function (array $depart): string {
     if (!$depart['a_venir']) {
         return 'Départ passé';
     }
-    if (!$depart['disponible'] || $depart['nombre_places'] === null) {
+    if ($depart['archive'] || !$depart['disponible'] || $depart['nombre_places'] === null) {
         return 'Réservation indisponible';
     }
     $places = (int) $depart['places_restantes'];
@@ -36,6 +36,7 @@ $connected = isset($_SESSION['client']);
             <nav class="site-nav" aria-label="Espace client">
                 <a href="/client/departs" <?= $activePage === 'departs' ? 'aria-current="page"' : '' ?>>Départs</a>
                 <a href="/client/reservations" <?= $activePage === 'reservations' ? 'aria-current="page"' : '' ?>>Mes réservations</a>
+                <a href="/client/profil" <?= $activePage === 'profile' ? 'aria-current="page"' : '' ?>>Profil</a>
             </nav>
             <form class="logout-form" method="post" action="/client/logout">
                 <input type="hidden" name="csrf_token" value="<?= $escape($_SESSION['csrf_token']) ?>">

@@ -180,6 +180,8 @@ h1, h2 { overflow-wrap: anywhere; }
     background: var(--surface);
     color: var(--ink);
 }
+.client-form input[aria-invalid="true"] { border-color: #82371f; }
+.field-error { color: #82371f; font-size: .875rem; font-weight: 550; }
 .client-form .button { margin-top: .65rem; }
 .departure-filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); align-items: end; gap: 1rem; margin-bottom: 1.5rem; }
 .departure-filters > div { display: grid; gap: .45rem; }

@@ -12,11 +12,17 @@ assert(strpos($body, 'action="/login"') !== false && strpos($body, 'value="test"
 assert(strpos($body, 'href="/backoffice/login"') !== false);
 assert(request('POST', '/login', ['tel' => '0300000001', 'password' => 'test'])[0] === 403);
 
-foreach ([['0300000001', 'wrong'], ['missing', 'test'], ['Client Démo A', 'test'],
-    ["' OR 1=1 --", 'test'], [['bad'], 'test'], ['0300000001', ['bad']],
-    [null, 'test'], ['0300000001', null], ['   ', 'test'], ['0300000001', '']] as [$tel, $password]) {
+foreach ([['0300000001', 'wrong'], ['0345555555', 'test']] as [$tel, $password]) {
     $response = request('POST', '/login', ['tel' => $tel, 'password' => $password, 'csrf_token' => $_SESSION['csrf_token']]);
-    assert($response[0] === 401 && strpos($response[2], 'Numéro de téléphone ou mot de passe incorrect.') !== false);
+    assert($response[0] === 401 && strpos($response[2], 'id="password-error"') !== false);
+    assert(strpos($response[2], 'Numéro de téléphone ou mot de passe incorrect.') !== false);
+    assert(!isset($_SESSION['client']) && !isset($_SESSION['user']));
+}
+foreach ([['missing', 'test', 'tel'], ['Client Démo A', 'test', 'tel'], ["' OR 1=1 --", 'test', 'tel'],
+    [['bad'], 'test', 'tel'], ['0300000001', ['bad'], 'password'], [null, 'test', 'tel'],
+    ['0300000001', null, 'password'], ['   ', 'test', 'tel'], ['0300000001', '', 'password']] as [$tel, $password, $field]) {
+    $response = request('POST', '/login', ['tel' => $tel, 'password' => $password, 'csrf_token' => $_SESSION['csrf_token']]);
+    assert($response[0] === 422 && strpos($response[2], 'id="' . $field . '-error"') !== false);
     assert(!isset($_SESSION['client']) && !isset($_SESSION['user']));
 }
 $body = request('POST', '/login', ['tel' => '<script>alert(1)</script>', 'password' => 'private-password', 'csrf_token' => $_SESSION['csrf_token']])[2];
@@ -61,6 +67,8 @@ assert(request('GET', '/inscription')[0] === 200);
 $registration = ['name' => ' Jao Test ', 'tel' => '+261 39 99 999 99', 'password' => 'actual-password'];
 assert(request('POST', '/inscription', $registration)[0] === 403);
 $registration['csrf_token'] = $_SESSION['csrf_token'];
+[$status, , $body] = request('POST', '/inscription', array_replace($registration, ['name' => '', 'tel' => 'bad', 'password' => 'short']));
+assert($status === 422 && strpos($body, 'id="name-error"') !== false && strpos($body, 'id="tel-error"') !== false && strpos($body, 'id="password-error"') !== false);
 assert(request('POST', '/inscription', array_replace($registration, ['password' => 'short']))[0] === 422);
 assert(request('POST', '/inscription', array_replace($registration, ['tel' => 'bad']))[0] === 422);
 $response = request('POST', '/inscription', $registration);

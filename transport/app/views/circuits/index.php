@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="/css/app.css">
+    <script nonce="<?= htmlspecialchars(Flight::get('csp_nonce'), ENT_QUOTES, 'UTF-8') ?>" src="/js/tasks.js" defer></script>
     <title>Circuits</title>
 </head>
 <body class="app-page">
@@ -26,7 +27,12 @@
                                     <td><?= htmlspecialchars($circuit['label'], ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><?= htmlspecialchars($circuit['duree_estimee_minutes'], ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><?= htmlspecialchars($circuit['prix_ar'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><a class="button button-success" href="/backoffice/circuits/<?= htmlspecialchars($circuit['id'], ENT_QUOTES, 'UTF-8') ?>/edit" aria-label="Modifier <?= htmlspecialchars($circuit['label'], ENT_QUOTES, 'UTF-8') ?>">Modifier</a></td>
+                                    <td>
+                                        <div class="actions">
+                                            <a class="button button-success" href="/backoffice/circuits/<?= htmlspecialchars($circuit['id'], ENT_QUOTES, 'UTF-8') ?>/edit" aria-label="Modifier <?= htmlspecialchars($circuit['label'], ENT_QUOTES, 'UTF-8') ?>">Modifier</a>
+                                            <?php Flight::render('archives/delete', ['type' => 'circuits', 'id' => $circuit['id'], 'label' => $circuit['label']]); ?>
+                                        </div>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

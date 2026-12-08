@@ -104,8 +104,17 @@ assert(request('POST', '/tasks/' . $taskId . '/delete', $token)[0] === 422);
 assert(request('POST', '/tasks/' . $taskId . '/delete', $token + ['confirm' => ['1']])[0] === 422);
 assert(request('POST', '/tasks/' . $taskId . '/delete', $token + ['confirm' => '1'])[1]['Location'] === '/tasks');
 assert($tasks->findById($taskId) === null && $tasks->findDetails($taskId, 1) === []);
+assert($db->query('SELECT deleted_at FROM tasks WHERE id = ' . $taskId)->fetchColumn() !== null);
+assert((int) $db->query('SELECT count(*) FROM task_details WHERE task_id = ' . $taskId)->fetchColumn() === 21);
 assert($tasks->findById($otherId) !== null);
 assert(request('POST', '/tasks/' . $taskId . '/details', $token + ['description' => 'Missing'])[0] === 404);
+assert(request('POST', $completeUrl, $token + ['completed' => '1'])[0] === 404);
+assert(strpos(request('GET', '/backoffice/suppressions')[2], 'Renamed task') !== false);
+$restoreUrl = '/backoffice/suppressions/taches/' . $taskId . '/restaurer';
+assert(request('POST', $restoreUrl)[0] === 403);
+assert(request('POST', $restoreUrl, $token)[1]['Location'] === '/backoffice/suppressions');
+assert($tasks->findById($taskId)['title'] === 'Renamed task' && count($tasks->findDetails($taskId, 3)) === 1);
+assert($db->query('SELECT deleted_at FROM tasks WHERE id = ' . $taskId)->fetchColumn() === null);
 
 $db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $db->exec(file_get_contents(__DIR__ . '/../sql/schema.sql'));

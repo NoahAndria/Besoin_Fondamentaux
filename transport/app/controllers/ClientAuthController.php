@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\repositories\ClientRepository;
 use app\services\ClientAuthService;
+use app\services\ClientValidation;
 use Flight;
 
 class ClientAuthController
@@ -15,7 +16,7 @@ class ClientAuthController
             Flight::redirect('/client/departs');
             return;
         }
-        Flight::render('auth/client-login', ['tel' => '', 'error' => '']);
+        Flight::render('auth/client-login', ['tel' => '', 'errors' => []]);
     }
 
     public static function login(): void
@@ -26,18 +27,24 @@ class ClientAuthController
             return;
         }
 
-        $tel = Flight::request()->data->tel;
+        $tel = ClientValidation::text(Flight::request()->data->tel);
         $password = Flight::request()->data->password;
-        $client = null;
-        if (is_string($tel) && is_string($password) && trim($tel) !== '' && $password !== '') {
-            $auth = new ClientAuthService(new ClientRepository(Flight::db()));
-            $client = $auth->authenticate($tel, $password);
+        $errors = array_filter([
+            'tel' => $tel === '' ? 'Saisissez votre numéro de téléphone.' : ClientValidation::phoneFormatError($tel),
+            'password' => !is_string($password) || $password === '' ? 'Saisissez votre mot de passe.' : null,
+        ]);
+        if ($errors) {
+            Flight::response()->status(422);
+            Flight::render('auth/client-login', ['tel' => $tel, 'errors' => $errors]);
+            return;
         }
+        $auth = new ClientAuthService(new ClientRepository(Flight::db()));
+        $client = $auth->authenticate($tel, $password);
         if (!$client) {
             Flight::response()->status(401);
             Flight::render('auth/client-login', [
-                'tel' => is_string($tel) ? $tel : '',
-                'error' => 'Numéro de téléphone ou mot de passe incorrect.',
+                'tel' => $tel,
+                'errors' => ['password' => 'Numéro de téléphone ou mot de passe incorrect.'],
             ]);
             return;
         }
@@ -52,32 +59,30 @@ class ClientAuthController
             Flight::redirect('/client/departs');
             return;
         }
-        $form = ['name' => '', 'tel' => '', 'error' => ''];
+        $form = ['name' => '', 'tel' => '', 'errors' => []];
         if (Flight::request()->method === 'POST') {
             if (!AuthController::hasValidToken()) {
                 Flight::halt(403, 'Jeton de formulaire invalide. Rechargez la page.');
                 return;
             }
             $data = Flight::request()->data;
-            $form['name'] = is_string($data->name) ? trim($data->name) : '';
-            $form['tel'] = is_string($data->tel) ? trim($data->tel) : '';
+            $form['name'] = ClientValidation::text($data->name);
+            $form['tel'] = ClientValidation::text($data->tel);
             $tel = ClientAuthService::normalizeTel($form['tel']);
             $password = $data->password;
-            if (preg_match('/\A[^\p{Cc}]{1,100}\z/u', $form['name']) !== 1) {
-                $form['error'] = 'Saisissez un nom de 1 à 100 caractères.';
-            } elseif ($tel === null) {
-                $form['error'] = 'Saisissez un numéro de téléphone valide.';
-            } elseif (!is_string($password) || strlen($password) > 72
-                || preg_match('/\A[^\x00]{8,}\z/us', $password) !== 1) {
-                $form['error'] = 'Choisissez un mot de passe d’au moins 8 caractères et de 72 octets au maximum.';
-            } else {
+            $form['errors'] = array_filter([
+                'name' => ClientValidation::nameError($form['name'], 100),
+                'tel' => $tel === null || strlen($form['tel']) > 40 ? 'Saisissez un numéro de téléphone valide.' : null,
+                'password' => ClientValidation::newPasswordError($password),
+            ]);
+            if (!$form['errors']) {
                 $clients = new ClientRepository(Flight::db());
                 $client = $clients->create($form['name'], $tel, password_hash($password, PASSWORD_DEFAULT));
                 if ($client) {
                     self::startSession($client);
                     return;
                 }
-                $form['error'] = 'Un compte utilise déjà ce numéro de téléphone.';
+                $form['errors']['tel'] = 'Un compte utilise déjà ce numéro de téléphone.';
             }
             Flight::response()->status(422);
         }

@@ -1,8 +1,10 @@
 <?php
 
 use app\controllers\AuthController;
+use app\controllers\ArchiveController;
 use app\controllers\ClientAuthController;
 use app\controllers\ClientDepartController;
+use app\controllers\ClientProfileController;
 use app\controllers\ClientController;
 use app\controllers\CircuitController;
 use app\controllers\VehiculeController;
@@ -25,6 +27,10 @@ $router->group('', function (Router $router) {
     $router->get('/client/departs/@id:[1-9][0-9]*', [ClientDepartController::class, 'show']);
     $router->post('/client/departs/@id:[1-9][0-9]*/reserver', [ClientDepartController::class, 'reserve']);
     $router->get('/client/reservations', [ClientDepartController::class, 'reservations']);
+    $router->get('/client/profil', [ClientProfileController::class, 'profile']);
+    $router->post('/client/profil', [ClientProfileController::class, 'profile']);
+    $router->get('/client/profil/mot-de-passe', [ClientProfileController::class, 'password']);
+    $router->post('/client/profil/mot-de-passe', [ClientProfileController::class, 'password']);
     $router->get('/backoffice/login', [AuthController::class, 'showLogin']);
     $router->post('/backoffice/login', [AuthController::class, 'login']);
     $router->get('/backoffice/dashboard', [DashboardController::class, 'index']);
@@ -33,16 +39,20 @@ $router->group('', function (Router $router) {
     $router->post('/backoffice/circuits/create', [CircuitController::class, 'create']);
     $router->get('/backoffice/circuits/@id:[1-9][0-9]*/edit', [CircuitController::class, 'edit']);
     $router->post('/backoffice/circuits/@id:[1-9][0-9]*/edit', [CircuitController::class, 'edit']);
+    $router->post('/backoffice/circuits/@id:[1-9][0-9]*/supprimer', [ArchiveController::class, 'deleteCircuit']);
     $router->get('/backoffice/vehicules', [VehiculeController::class, 'index']);
     $router->get('/backoffice/vehicules/create', [VehiculeController::class, 'create']);
     $router->post('/backoffice/vehicules/create', [VehiculeController::class, 'create']);
     $router->get('/backoffice/vehicules/@id:[1-9][0-9]*/edit', [VehiculeController::class, 'edit']);
     $router->post('/backoffice/vehicules/@id:[1-9][0-9]*/edit', [VehiculeController::class, 'edit']);
+    $router->post('/backoffice/vehicules/@id:[1-9][0-9]*/supprimer', [ArchiveController::class, 'deleteVehicle']);
     $router->get('/backoffice/clients', [ClientController::class, 'index']);
     $router->get('/backoffice/clients/@id:[1-9][0-9]*/edit', [ClientController::class, 'edit']);
     $router->post('/backoffice/clients/@id:[1-9][0-9]*/edit', [ClientController::class, 'edit']);
     $router->get('/backoffice/reservations', [ReservationController::class, 'index']);
     $router->post('/backoffice/reservations/@id:[1-9][0-9]*/annuler', [ReservationController::class, 'cancel']);
+    $router->get('/backoffice/suppressions', [ArchiveController::class, 'index']);
+    $router->post('/backoffice/suppressions/@type:[a-z]+/@id:[1-9][0-9]*/restaurer', [ArchiveController::class, 'restore']);
     $router->post('/logout', [AuthController::class, 'logout']);
     $router->get('/user-page', [HomeController::class, 'showUserPage']);
     $router->get('/admin-page', [HomeController::class, 'showAdminPage']);

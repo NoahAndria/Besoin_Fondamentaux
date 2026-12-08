@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="/css/app.css">
+    <script nonce="<?= htmlspecialchars(Flight::get('csp_nonce'), ENT_QUOTES, 'UTF-8') ?>" src="/js/tasks.js" defer></script>
     <title>Véhicules</title>
 </head>
 <body class="app-page">
@@ -29,7 +30,12 @@
                                     <td><?= $vehicule['nombre_places'] ?? 'À renseigner' ?></td>
                                     <td><?= $vehicule['wifi'] ? 'Oui' : 'Non' ?></td>
                                     <td><?= $vehicule['disponible'] ? 'Oui' : 'Non' ?></td>
-                                    <td><a class="button button-success" href="/backoffice/vehicules/<?= htmlspecialchars($vehicule['id'], ENT_QUOTES, 'UTF-8') ?>/edit" aria-label="Modifier <?= htmlspecialchars($vehicule['immatriculation'], ENT_QUOTES, 'UTF-8') ?>">Modifier</a></td>
+                                    <td>
+                                        <div class="actions">
+                                            <a class="button button-success" href="/backoffice/vehicules/<?= htmlspecialchars($vehicule['id'], ENT_QUOTES, 'UTF-8') ?>/edit" aria-label="Modifier <?= htmlspecialchars($vehicule['immatriculation'], ENT_QUOTES, 'UTF-8') ?>">Modifier</a>
+                                            <?php Flight::render('archives/delete', ['type' => 'vehicules', 'id' => $vehicule['id'], 'label' => $vehicule['immatriculation']]); ?>
+                                        </div>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

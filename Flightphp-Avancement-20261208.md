@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe hashé)
-- [ ] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe hashé)
+- [x] Les rôles et la protection des routes fonctionnent
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
 
@@ -36,28 +36,28 @@
 
 | #   | Étape                                         | Statut  | Date de fin |
 | --- | --------------------------------------------- | ------- | ----------- |
-| 1   | Produits et catégories                        | À faire | …           |
-| 2   | Commandes et lignes de commande               | À faire | …           |
+| 1   | Produits et catégories                        | Terminé | …           |
+| 2   | Commandes et lignes de commande               | Terminé | …           |
 | 3   | Tri, recherche et filtres                     | À faire | …           |
-| 4   | Formulaires complets                          | À faire | …           |
-| 5   | Suppression logique et suppression définitive | À faire | …           |
+| 4   | Formulaires complets                          | Terminé | …           |
+| 5   | Suppression logique et suppression définitive | Terminé | …           |
 | 6   | Tableau de bord                               | À faire | …           |
-| 7   | Profil et paramètres                          | À faire | …           |
-| 8   | Navigation et retours à l'utilisateur         | À faire | …           |
-| 9   | Design finalisé                               | À faire | …           |
+| 7   | Profil et paramètres                          | Terminé | …           |
+| 8   | Navigation et retours à l'utilisateur         | Terminé | …           |
+| 9   | Design finalisé                               | Terminé | …           |
 | 10  | Jalon final et démonstration                  | À faire | …           |
 
 ---
 
 ## Étape 1 : Produits et catégories
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Fonction                                                           | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------ | ---- | ---- | -------------------------------------- |
+| Tables `Category` et `Product` ajoutées au schéma                  | [x]  | …    | 3915,4171                              |
+| Liste des produits avec leur catégorie                             | [x]  | …    | 4171                                   |
+| Détail d'un produit                                                | [x]  | …    | 4171                                   |
+| Création et modification d'un produit (prix, stock, catégorie)     | [x]  | …    | 4171,3915                              |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x]  | …    | 3915                                   |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -67,36 +67,38 @@
 
 ## Étape 2 : Commandes et lignes de commande
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Fonction                                                                  | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------------- | ---- | ---- | -------------------------------------- |
+| Tables `Order` et `OrderLine` ajoutées au schéma                          | [x]  | …    | 4171                                   |
+| Création d'une commande avec plusieurs lignes                             | [x]  | …    | 3915                                   |
+| Prix unitaire copié dans la ligne (`unit_price`)                          | [ ]  | …    | …                                      |
+| Total de la commande recalculé à chaque modification des lignes           | [x]  | …    | 4171                                   |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x]  | …    | 3915                                   |
+| Liste et détail d'une commande avec le client et les lignes               | [x]  | …    | 3915,4171                              |
+| Un utilisateur ne modifie que ses propres commandes                       | [x]  | …    | 4171,3915                              |
+| Annulation d'une commande par le gestionnaire                             | [x]  | …    | 3915                                   |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le total d'une commande est calculé en cas de modification de prix d'un produit. Le prix unitaire est copié pour pouvoir tracer le prix d'un produit dans le passé.
 
-**Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
+**Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :** 
 
-…
+Un utilisateur ouvre la réservation d'un autre, erreur.
+
+
 
 ---
 
 ## Étape 3 : Tri, recherche et filtres
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Fonction                                                              | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------------------------- | ---- | ---- | -------------------------------------- |
+| Tri par colonne sur l'ensemble des données (côté serveur)             | [x]  | …    | …                                      |
+| Recherche textuelle avec délai de déclenchement                       | [x]  | …    | …                                      |
+| Filtres (statut, date, catégorie)                                     | [x]  | …    | …                                      |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x]  | …    | …                                      |
+| Message clair quand aucun résultat ne correspond                      | [x]  | …    | …                                      |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
@@ -108,10 +110,10 @@
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
@@ -122,11 +124,11 @@
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
@@ -136,14 +138,14 @@
 
 ## Étape 6 : Tableau de bord
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Fonction                                 | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ---------------------------------------- | ---- | ---- | -------------------------------------- |
+| Commandes du jour                        | [x]  | …    | …                                      |
+| Chiffre d'affaires                       | [x]  | …    | …                                      |
+| Commandes en attente                     | [ ]  | …    | …                                      |
+| Choix de la période                      | [ ]  | …    | …                                      |
+| Graphique d'évolution adapté à la donnée | [ ]  | …    | …                                      |
+| Totaux identiques à ceux des listes      | [ ]  | …    | …                                      |
 
 **Type de graphique choisi et justification :** …
 
@@ -157,10 +159,10 @@
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** …
 
@@ -169,7 +171,7 @@
 ## Étape 8 : Navigation et retours à l'utilisateur
 
 - [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Retour arrière et rafraîchissement sans perte de contexte
 - [ ] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
 - [ ] État « liste vide » avec consigne

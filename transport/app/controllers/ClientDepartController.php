@@ -45,8 +45,12 @@ class ClientDepartController
     public static function show(string $id): void
     {
         if (self::authorize()) {
-            $places = self::parsePlaces(Flight::request()->query->places);
-            self::showDepart(new DepartRepository(Flight::db()), $id, '', 200, $places);
+            $quantity = Flight::request()->query->places;
+            $places = self::parsePlaces($quantity);
+            $errors = $quantity !== null && $places === null
+                ? ['places' => 'Saisissez un nombre entier de places, égal ou supérieur à 1.']
+                : [];
+            self::showDepart(new DepartRepository(Flight::db()), $id, $errors, $errors ? 422 : 200, $places, true);
         }
     }
 
@@ -62,8 +66,12 @@ class ClientDepartController
         $departs = new DepartRepository(Flight::db());
         $places = self::parsePlaces(Flight::request()->data->places);
         $token = Flight::request()->data->confirmation_token;
-        if ($places === null || !is_string($token) || preg_match('/\A[a-f0-9]{32}\z/', $token) !== 1) {
-            self::showDepart($departs, $id, 'Indiquez un nombre de places valide.', 422);
+        if ($places === null) {
+            self::showDepart($departs, $id, ['places' => 'Saisissez un nombre entier de places, égal ou supérieur à 1.'], 422);
+            return;
+        }
+        if (!is_string($token) || preg_match('/\A[a-f0-9]{32}\z/', $token) !== 1) {
+            self::showDepart($departs, $id, ['form' => 'La confirmation est invalide. Cliquez de nouveau sur Réserver.'], 422, $places);
             return;
         }
         if ($departs->reserve($id, (int) $_SESSION['client']['id'], $places, $token)) {
@@ -71,7 +79,7 @@ class ClientDepartController
             Flight::redirect('/client/reservations');
             return;
         }
-        self::showDepart($departs, $id, 'La réservation est indisponible pour ce nombre de places. Vérifiez la disponibilité du départ.', 409);
+        self::showDepart($departs, $id, ['places' => 'Ce nombre de places n’est plus disponible pour ce départ.'], 409, $places);
     }
 
     public static function reservations(): void
@@ -88,15 +96,32 @@ class ClientDepartController
         ]);
     }
 
-    private static function showDepart(DepartRepository $departs, string $id, string $error = '', int $status = 200, ?int $previewPlaces = null): void
+    private static function showDepart(DepartRepository $departs, string $id, array $errors = [], int $status = 200, ?int $places = null, bool $preview = false): void
     {
         $depart = $departs->findById($id);
         if ($depart === null) {
             Flight::halt(404, 'Départ introuvable.');
             return;
         }
+        $remaining = (int) $depart['places_restantes'];
+        $canBook = $depart['a_venir'] && !$depart['archive'] && $depart['disponible'] && $remaining > 0;
+        if ($preview && $places !== null && (!$canBook || $places > $remaining)) {
+            $errors['places'] = 'Ce nombre de places est indisponible pour ce départ.';
+            $status = 422;
+        }
+        if (!$canBook && isset($errors['places'])) {
+            unset($errors['places']);
+            $errors['form'] = 'Ce départ ne peut plus être réservé.';
+        }
         Flight::response()->status($status);
-        Flight::render('client/depart', ['depart' => $depart, 'error' => $error, 'previewPlaces' => $previewPlaces]);
+        Flight::render('client/depart', [
+            'depart' => $depart,
+            'errors' => $errors,
+            'canBook' => $canBook,
+            'remaining' => $remaining,
+            'places' => $places ?? 1,
+            'showConfirmation' => $preview && $places !== null && !$errors,
+        ]);
     }
 
     private static function parsePlaces($value): ?int
