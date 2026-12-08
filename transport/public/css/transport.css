@@ -180,6 +180,8 @@ h1, h2 { overflow-wrap: anywhere; }
     background: var(--surface);
     color: var(--ink);
 }
+.client-form input[aria-invalid="true"] { border-color: #82371f; }
+.field-error { color: #82371f; font-size: .875rem; font-weight: 550; }
 .client-form .button { margin-top: .65rem; }
 .auth-link { margin-top: 1.15rem; }
 .backoffice-link { color: var(--muted); font-size: .875rem; }

@@ -14,7 +14,8 @@ class DepartRepository
                MAX(0, v.nombre_places - COALESCE(
                    (SELECT SUM(r.nombre_places) FROM reservation r WHERE r.id_depart = d.id AND r.statut = 'envoye'), 0
                )) AS places_restantes,
-               d.depart > datetime('now', '+3 hours') AS a_venir
+               d.depart > datetime('now', '+3 hours') AS a_venir,
+               (c.deleted_at IS NOT NULL OR v.deleted_at IS NOT NULL) AS archive
         FROM circuit_vehicule d
         JOIN circuit c ON c.id = d.id_circuit
         JOIN vehicule v ON v.id = d.id_vehicule
@@ -30,6 +31,7 @@ class DepartRepository
     {
         return $this->pdo->query(self::DEPARTS . "
             WHERE d.depart > datetime('now', '+3 hours') AND v.disponible = 1
+                AND c.deleted_at IS NULL AND v.deleted_at IS NULL
             ORDER BY d.depart, d.id")->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -85,8 +87,10 @@ class DepartRepository
             INSERT INTO reservation (id_reserveur, id_depart, nombre_places, confirmation_token, dateReservation)
             SELECT :client, d.id, :places, :token, datetime('now', '+3 hours')
             FROM circuit_vehicule d
+            JOIN circuit c ON c.id = d.id_circuit
             JOIN vehicule v ON v.id = d.id_vehicule
             WHERE d.id = :depart AND v.disponible = 1 AND d.depart > datetime('now', '+3 hours')
+                AND c.deleted_at IS NULL AND v.deleted_at IS NULL
                 AND :places BETWEEN 1 AND v.nombre_places - COALESCE(
                     (SELECT SUM(r.nombre_places) FROM reservation r WHERE r.id_depart = d.id AND r.statut = 'envoye'), 0
                 )

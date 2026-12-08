@@ -15,12 +15,12 @@ class CircuitRepository
 
     public function findAll(): array
     {
-        return $this->pdo->query('SELECT id, label, duree_estimee_minutes, prix_ar FROM circuit ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        return $this->pdo->query('SELECT id, label, duree_estimee_minutes, prix_ar FROM circuit WHERE deleted_at IS NULL ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function findById(string $id): ?array
     {
-        $statement = $this->pdo->prepare('SELECT id, label, duree_estimee_minutes, prix_ar FROM circuit WHERE id = ?');
+        $statement = $this->pdo->prepare('SELECT id, label, duree_estimee_minutes, prix_ar FROM circuit WHERE id = ? AND deleted_at IS NULL');
         $statement->execute([$id]);
         return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -33,7 +33,7 @@ class CircuitRepository
 
     public function update(string $id, string $label, int $duration, int $price): bool
     {
-        $statement = $this->pdo->prepare('UPDATE circuit SET label = ?, duree_estimee_minutes = ?, prix_ar = ? WHERE id = ?');
+        $statement = $this->pdo->prepare('UPDATE circuit SET label = ?, duree_estimee_minutes = ?, prix_ar = ? WHERE id = ? AND deleted_at IS NULL');
         $statement->execute([$label, $duration, $price, $id]);
         return $statement->rowCount() > 0;
     }

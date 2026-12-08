@@ -2,6 +2,7 @@
 
 require __DIR__ . '/../vendor/autoload.php';
 
+ob_start();
 session_save_path(sys_get_temp_dir());
 session_start(['use_cookies' => false, 'cache_limiter' => '']);
 
@@ -42,7 +43,7 @@ try {
 }
 
 $db->exec("DELETE FROM task_details; DELETE FROM tasks;
-    INSERT INTO tasks VALUES (1, 'Set up workspace'), (2, 'Prepare project launch'), (3, 'Empty task');
+    INSERT INTO tasks (id, title) VALUES (1, 'Set up workspace'), (2, 'Prepare project launch'), (3, 'Empty task');
     INSERT INTO task_details (id, task_id, description) VALUES (1, 1, 'Buy a notebook.'), (2, 1, 'Configure the editor.'), (3, 2, 'Review requirements.');");
 
 function request(string $method, string $url, array $data = []): array
@@ -64,6 +65,7 @@ function request(string $method, string $url, array $data = []): array
 }
 
 require __DIR__ . '/clients.php';
+require __DIR__ . '/client-profile.php';
 require __DIR__ . '/reservations.php';
 
 assert(request('GET', '/')[0] === 200);
@@ -149,7 +151,7 @@ foreach ($accounts as $account) {
 
 $regularUserId = $db->query("SELECT id FROM users WHERE email = 'user@example.com'")->fetchColumn();
 $_SESSION['user'] = ['id' => $regularUserId, 'email' => 'user@example.com', 'role' => 'USER'];
-$db->exec("INSERT INTO tasks VALUES (4, '<script>alert(1)</script>');
+$db->exec("INSERT INTO tasks (id, title) VALUES (4, '<script>alert(1)</script>');
     INSERT INTO task_details (id, task_id, description) VALUES (4, 4, '<script>alert(2)</script>');");
 $body = request('GET', '/tasks')[2];
 assert(strpos($body, '&lt;script&gt;alert(1)&lt;/script&gt;') !== false);
@@ -211,6 +213,7 @@ request('GET', '/backoffice/login');
 assert(request('POST', '/backoffice/login', ['email' => 'user@example.com', 'password' => 'User123!', 'csrf_token' => $_SESSION['csrf_token']])[1]['Location'] === '/user-page');
 
 require __DIR__ . '/tasks.php';
+require __DIR__ . '/archives.php';
 require __DIR__ . '/circuits.php';
 require __DIR__ . '/vehicules.php';
 require __DIR__ . '/backoffice-clients.php';
@@ -218,3 +221,4 @@ require __DIR__ . '/backoffice-reservations.php';
 
 session_destroy();
 echo "Login, task and admin user smoke tests passed.\n";
+ob_end_flush();

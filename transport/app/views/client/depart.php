@@ -2,10 +2,8 @@
 $pageTitle = $depart['circuit'];
 $activePage = 'departs';
 require __DIR__ . '/../partials/client-header.php';
+require __DIR__ . '/../partials/client-field-errors.php';
 $departureUrl = '/client/departs/' . $escape($depart['id']);
-$remaining = (int) $depart['places_restantes'];
-$canBook = $depart['a_venir'] && $depart['disponible'] && $remaining > 0;
-$showConfirmation = $canBook && $previewPlaces !== null && $previewPlaces <= $remaining;
 $duration = (int) $depart['duree_estimee_minutes'];
 $hours = intdiv($duration, 60);
 $minutes = $duration % 60;
@@ -29,13 +27,14 @@ $durationText = $hours ? $hours . ' h' . ($minutes ? ' ' . $minutes . ' min' : '
             <h2 id="booking-title">Réserver</h2>
             <p class="ticket-price"><strong><?= $escape($price($depart['prix_ar'])) ?></strong> par place</p>
             <p class="booking-availability"><?= $escape($availability($depart)) ?></p>
-            <?php if ($error !== '' || ($previewPlaces !== null && !$showConfirmation)): ?>
-                <p class="form-error" role="alert"><?= $escape($error ?: 'Le nombre de places demandé est indisponible.') ?></p>
+            <?php if (isset($errors['form'])): ?>
+                <p class="form-error" role="alert"><?= $escape($errors['form']) ?></p>
             <?php endif; ?>
             <?php if ($canBook): ?>
                 <form class="client-form" id="booking-preview" method="get" action="<?= $departureUrl ?>">
                     <label for="places">Nombre de places</label>
-                    <input id="places" name="places" type="number" min="1" max="<?= $remaining ?>" step="1" value="<?= $showConfirmation ? $previewPlaces : 1 ?>" required>
+                    <input id="places" name="places" type="number" min="1" max="<?= $remaining ?>" step="1" value="<?= $places ?>" required <?= $invalidField('places') ?>>
+                    <?php $fieldError('places'); ?>
                     <button class="button button-primary" type="submit">Réserver <span aria-hidden="true">→</span></button>
                 </form>
             <?php endif; ?>
@@ -46,13 +45,13 @@ $durationText = $hours ? $hours . ' h' . ($minutes ? ' ' . $minutes . ' min' : '
             <h2 id="confirmation-title">Confirmer la réservation</h2>
             <p><strong><?= $escape($depart['circuit']) ?></strong><br><?= $escape($date($depart['depart'])) ?></p>
             <dl class="detail-list confirmation-list">
-                <div><dt>Nombre de places</dt><dd id="confirmation-places"><?= $showConfirmation ? $previewPlaces : '' ?></dd></div>
-                <div><dt>Total</dt><dd id="confirmation-total" data-unit-price="<?= $escape($depart['prix_ar']) ?>"><?= $showConfirmation ? $escape($price($previewPlaces * $depart['prix_ar'])) : '' ?></dd></div>
+                <div><dt>Nombre de places</dt><dd id="confirmation-places"><?= $showConfirmation ? $places : '' ?></dd></div>
+                <div><dt>Total</dt><dd id="confirmation-total" data-unit-price="<?= $escape($depart['prix_ar']) ?>"><?= $showConfirmation ? $escape($price($places * $depart['prix_ar'])) : '' ?></dd></div>
             </dl>
             <form id="booking-confirmation" method="post" action="<?= $departureUrl ?>/reserver">
                 <input type="hidden" name="csrf_token" value="<?= $escape($_SESSION['csrf_token']) ?>">
                 <input type="hidden" name="confirmation_token" value="<?= $escape(bin2hex(random_bytes(16))) ?>">
-                <input id="confirmed-places" type="hidden" name="places" value="<?= $showConfirmation ? $previewPlaces : '' ?>">
+                <input id="confirmed-places" type="hidden" name="places" value="<?= $showConfirmation ? $places : '' ?>">
                 <div class="dialog-actions">
                     <a class="button button-outline" id="booking-cancel" href="<?= $departureUrl ?>">Annuler</a>
                     <button class="button button-primary" type="submit">Confirmer</button>

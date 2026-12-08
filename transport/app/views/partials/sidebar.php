@@ -9,6 +9,7 @@
         <a href="/backoffice/vehicules">Véhicules</a>
         <a href="/backoffice/clients">Clients</a>
         <a href="/backoffice/reservations">Réservations</a>
+        <a href="/backoffice/suppressions">Récemment supprimés</a>
         <?php if ($_SESSION['user']['role'] === 'ADMIN'): ?>
             <a href="/admin/users">Users</a>
         <?php endif; ?>

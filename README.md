@@ -35,6 +35,13 @@ sqlite3 sql/tasky.db ".backup 'tasky-avant-reservations.db'"
 sqlite3 -bail sql/tasky.db "ALTER TABLE reservation ADD COLUMN statut TEXT NOT NULL DEFAULT 'envoye' CHECK (statut IN ('envoye', 'annule'));"
 ```
 
+Si votre base existante ne contient pas encore la colonne `deleted_at` dans les tâches, circuits et véhicules, exécutez cette migration une seule fois depuis le dossier `transport`.
+
+```sh
+sqlite3 sql/tasky.db ".backup 'tasky-avant-suppressions.db'"
+sqlite3 -bail sql/tasky.db < sql/migrate-deleted-at.sql
+```
+
 ## Démarrer le serveur
 
 Depuis le dossier `transport`, exécutez la commande suivante.

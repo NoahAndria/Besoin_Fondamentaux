@@ -58,9 +58,12 @@ class TaskController
             return;
         }
         $tasks = new TaskRepository(Flight::db());
-        $tasks->addDetail($id, trim($description));
+        if (!$tasks->addDetail($id, trim($description))) {
+            Flight::halt(404, 'Task not found.');
+            return;
+        }
         $task = $tasks->findById($id);
-        Flight::redirect('/tasks/' . $id . '?page=' . (int) ceil($task['detail_count'] / 10));
+        Flight::redirect($task ? '/tasks/' . $id . '?page=' . (int) ceil($task['detail_count'] / 10) : '/tasks');
     }
 
     public static function complete(string $id, string $detailId): void
@@ -146,7 +149,10 @@ class TaskController
             Flight::halt(422, 'Confirm deletion before continuing.');
             return;
         }
-        $tasks->delete($id);
+        if (!$tasks->delete($id)) {
+            Flight::halt(404, 'Task not found.');
+            return;
+        }
         Flight::redirect('/tasks');
     }
 

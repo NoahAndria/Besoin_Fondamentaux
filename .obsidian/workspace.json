@@ -20,8 +20,23 @@
               "icon": "lucide-file",
               "title": "Flightphp-Avancement-20261208"
             }
+          },
+          {
+            "id": "6f2af91dfcd78948",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Flightphp-Avancement-20261208.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Flightphp-Avancement-20261208"
+            }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -188,25 +203,25 @@
       "bases:Create new base": false
     }
   },
-  "active": "4ca89b4c78a15d7f",
+  "active": "6f2af91dfcd78948",
   "lastOpenFiles": [
-    "transport/app/log/exception.log",
-    "transport/app/log/exception--2026-12-08--07-52--1e5cef91a8.html",
-    "transport/app/log/error.log",
+    "Prompt.md",
+    "transport/tests/archives.php",
+    "transport/tests/client-profile.php",
+    "transport/app/views/archives/delete.php",
+    "transport/app/views/archives/index.php",
+    "transport/app/views/archives",
+    "transport/app/controllers/ArchiveController.php",
+    "transport/app/repositories/ArchiveRepository.php",
+    "transport/sql/migrate-deleted-at.sql",
+    "transport/app/views/client/password.php",
+    "transport/app/views/client/profile.php",
+    "Flightphp-Avancement-20261208.md",
     "reste-a-faire.md",
-    "transport/sql/tasky.db-journal",
-    "transport/sql/tasky.db",
-    "transport/tests/vehicules.php",
-    "transport/tests/reservations.php",
-    "transport/tests/circuits.php",
-    "transport/tests/backoffice-reservations.php",
-    "transport/tests/backoffice-clients.php",
-    "transport/public/js/booking.js",
     "transport/public/images/taxi-brousse-madagascar.webp",
     "TODO.md",
     "COMPREHENSION.md",
     "Modification application.md",
-    "Flightphp-Avancement-20261208.md",
     "transport/vendor/tracy/tracy/examples/assets/arrow.png",
     "transport/vendor/tracy/tracy/readme.md",
     "transport/vendor/tracy/tracy/license.md",
@@ -232,7 +247,6 @@
     "tasky/vendor/nette/utils/readme.md",
     "tasky/vendor/nette/php-generator/readme.md",
     "tasky/vendor/nette/utils/license.md",
-    "tasky/vendor/nette/php-generator/license.md",
     "tasky/vendor/flightphp/tracy-extensions/flight-tracy-bar.png",
     "tasky/vendor/flightphp/tracy-extensions/flight-var-data.png",
     "tasky/vendor/flightphp/tracy-extensions/flight-request.png"

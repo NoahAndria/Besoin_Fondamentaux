@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS tasks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL
+    title TEXT NOT NULL,
+    deleted_at TEXT DEFAULT NULL
 );
 
 CREATE TABLE IF NOT EXISTS task_details (
@@ -63,6 +64,7 @@ CREATE TABLE circuit (
         CHECK (typeof(duree_estimee_minutes) = 'integer' AND duree_estimee_minutes > 0),
     prix_ar INTEGER NOT NULL
         CHECK (typeof(prix_ar) = 'integer' AND prix_ar >= 0),
+    deleted_at TEXT DEFAULT NULL,
     UNIQUE (label)
 );
 
@@ -73,7 +75,8 @@ CREATE TABLE vehicule (
     id_categorie INTEGER NOT NULL REFERENCES categorie(id),
     wifi INTEGER NOT NULL DEFAULT 0 CHECK (wifi IN (0, 1)),
     disponible INTEGER NOT NULL DEFAULT 1 CHECK (disponible IN (0, 1)),
-    nombre_places INTEGER CHECK (nombre_places IS NULL OR (typeof(nombre_places) = 'integer' AND nombre_places > 0))
+    nombre_places INTEGER CHECK (nombre_places IS NULL OR (typeof(nombre_places) = 'integer' AND nombre_places > 0)),
+    deleted_at TEXT DEFAULT NULL
 );
 
 CREATE TABLE circuit_vehicule (
