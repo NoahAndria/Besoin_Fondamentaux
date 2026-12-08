@@ -29,6 +29,16 @@ if (isset($_SESSION['user'])) {
         session_regenerate_id(true);
     }
 }
+if (isset($_SESSION['client'])) {
+    $clients = new app\repositories\ClientRepository($app->db());
+    $client = $clients->findById($_SESSION['client']['id']);
+    if ($client) {
+        $_SESSION['client'] = $client;
+    } else {
+        $_SESSION = [];
+        session_regenerate_id(true);
+    }
+}
 $_SESSION['csrf_token'] = $_SESSION['csrf_token'] ?? bin2hex(random_bytes(32));
 
 $router = $app->router();

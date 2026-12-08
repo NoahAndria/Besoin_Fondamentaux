@@ -6,7 +6,7 @@ $savedSession = $_SESSION;
 unset($_SESSION['user']);
 foreach ([['POST', '/tasks'], ['POST', '/tasks/1/details'], ['POST', '/tasks/1/details/1/complete'],
     ['GET', '/tasks/1/edit'], ['POST', '/tasks/1/edit'], ['POST', '/tasks/1/delete']] as [$method, $url]) {
-    assert(request($method, $url, $token)[1]['Location'] === '/login');
+    assert(request($method, $url, $token)[1]['Location'] === '/backoffice/login');
 }
 $_SESSION = $savedSession;
 

@@ -83,11 +83,11 @@ SELECT (SELECT MAX(id) FROM tasks), 'Subtask ' || n FROM numbers ORDER BY n;
 
 -- SERVICE BUS DEMO DATA
 
--- Mot de passe de démonstration commun : BusDemo2026!
+-- Mot de passe de démonstration commun : test
 INSERT INTO client (id, nom, tel, mdp_hash) VALUES
-    (1, 'Client Démo A', '0300000001', '$2y$12$87yGkm4GtrKnsHet9IGBfeLgHqYt0gGKPUVGgTEbLRO5mZ/TXauUe'),
-    (2, 'Client Démo B', '0300000002', '$2y$12$2Od1Y/TEt9qioJqAfIq4AuxYKEJSansE/5V7.MSbZ5sP2SO8dgI2a'),
-    (3, 'Client Démo C', '0300000003', '$2y$12$h22QpGCQGSXhfwpXaiqp1ey7QzyNB/x/UY06WRvvanrMzTIvj66Bq');
+    (1, 'Client Démo A', '0300000001', '$2y$12$hX6sSo5TScTrYMoz11Ye3uVmldtCdp35nbinJiGFXw7ChJAURIYeq'),
+    (2, 'Client Démo B', '0300000002', '$2y$12$ky95Ss9MleyIjJk/3fxIVupy9NXv14Bj88fWQyiYymsaFwIicEdAm'),
+    (3, 'Client Démo C', '0300000003', '$2y$12$V0MZCul5E/UvYTyJQnrQNO2h8DbhHa861KhHLr57AiSUQAHl1Y.mS');
 
 INSERT INTO marque (id, libelle) VALUES
     (1, 'Mercedes-Benz'),
@@ -110,16 +110,16 @@ INSERT INTO vehicule (id, immatriculation, id_marque, id_categorie, wifi, dispon
     (3, 'BUS-DEMO-03', 3, 1, 0, 1),
     (4, 'BUS-DEMO-04', 1, 2, 1, 0);
 
-INSERT INTO circuit_vehicule (id, id_vehicule, id_circuit) VALUES
-    (1, 1, 1),
-    (2, 1, 2),
-    (3, 2, 3),
-    (4, 3, 4),
-    (5, 4, 1);
+INSERT INTO circuit_vehicule (id, id_vehicule, id_circuit, depart) VALUES
+    (1, 1, 1, '2027-01-14 08:00:00'),
+    (2, 1, 2, '2027-02-14 08:00:00'),
+    (3, 2, 3, '2026-12-14 08:00:00'),
+    (4, 3, 4, '2027-01-01 08:00:00'),
+    (5, 4, 1, '2026-12-15 08:00:00');
 
-INSERT INTO reservation (id, id_reserveur, id_vehicule, id_circuit, depart) VALUES
-    (1, 1, 1, 1, '2027-01-12 07:00:00'),
-    (2, 2, 1, 1, '2027-01-12 07:00:00'),
-    (3, 3, 2, 3, '2027-01-13 06:30:00');
+INSERT INTO reservation (id, id_reserveur, id_vehicule, id_circuit, dateReservation) VALUES
+    (1, 1, 1, 1, '2027-01-08 10:15:00'),
+    (2, 2, 1, 1, '2027-01-09 14:30:00'),
+    (3, 3, 2, 3, '2027-01-10 09:00:00');
 
 COMMIT;

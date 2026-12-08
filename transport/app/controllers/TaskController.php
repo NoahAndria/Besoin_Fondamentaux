@@ -154,7 +154,7 @@ class TaskController
     {
         Flight::response()->header('Cache-Control', 'no-store');
         if (!isset($_SESSION['user'])) {
-            Flight::redirect('/login');
+            Flight::redirect('/backoffice/login');
             return false;
         }
         if ($writing && !AuthController::hasValidToken()) {

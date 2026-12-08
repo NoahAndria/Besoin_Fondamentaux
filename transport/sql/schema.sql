@@ -39,33 +39,36 @@ CREATE INDEX IF NOT EXISTS idx_task_details_task ON task_details (task_id, id);
 
 -- SERVICE BUS
 
-CREATE TABLE IF NOT EXISTS client (
+CREATE TABLE client (
     id INTEGER PRIMARY KEY,
     nom TEXT NOT NULL,
     tel TEXT NOT NULL UNIQUE,
     mdp_hash TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS marque (
+CREATE TABLE marque (
     id INTEGER PRIMARY KEY,
     libelle TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS categorie (
+CREATE TABLE categorie (
     id INTEGER PRIMARY KEY,
     label TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS circuit (
+CREATE TABLE circuit (
     id INTEGER PRIMARY KEY,
-    label TEXT NOT NULL UNIQUE,
+    label TEXT NOT NULL,
     duree_estimee_minutes INTEGER NOT NULL
         CHECK (typeof(duree_estimee_minutes) = 'integer' AND duree_estimee_minutes > 0),
     prix_ar INTEGER NOT NULL
-        CHECK (typeof(prix_ar) = 'integer' AND prix_ar >= 0)
+        CHECK (typeof(prix_ar) = 'integer' AND prix_ar >= 0),
+    -- Départ du bus en heure locale, au format AAAA-MM-JJ HH:MM:SS.
+    
+    UNIQUE (label)
 );
 
-CREATE TABLE IF NOT EXISTS vehicule (
+CREATE TABLE vehicule (
     id INTEGER PRIMARY KEY,
     immatriculation TEXT NOT NULL COLLATE NOCASE UNIQUE,
     id_marque INTEGER NOT NULL REFERENCES marque(id),
@@ -74,23 +77,21 @@ CREATE TABLE IF NOT EXISTS vehicule (
     disponible INTEGER NOT NULL DEFAULT 1 CHECK (disponible IN (0, 1))
 );
 
-CREATE TABLE IF NOT EXISTS circuit_vehicule (
+CREATE TABLE circuit_vehicule (
     id INTEGER PRIMARY KEY,
     id_vehicule INTEGER NOT NULL REFERENCES vehicule(id),
     id_circuit INTEGER NOT NULL REFERENCES circuit(id),
+    depart TEXT NOT NULL CHECK (datetime(depart, '+0 seconds') IS depart),
     UNIQUE (id_vehicule, id_circuit)
 );
 
-CREATE TABLE IF NOT EXISTS reservation (
+CREATE TABLE reservation (
     id INTEGER PRIMARY KEY,
     id_reserveur INTEGER NOT NULL REFERENCES client(id),
     id_vehicule INTEGER NOT NULL,
     id_circuit INTEGER NOT NULL,
-    -- Heure locale de Madagascar au format AAAA-MM-JJ HH:MM:SS.
-    depart TEXT NOT NULL CHECK (datetime(depart, '+0 seconds') IS depart),
-    -- Le véhicule doit être affecté au circuit choisi.
-    FOREIGN KEY (id_vehicule, id_circuit)
-        REFERENCES circuit_vehicule(id_vehicule, id_circuit)
+    -- Date et heure de la réservation en heure locale de Madagascar.
+    dateReservation TEXT NOT NULL
+        CHECK (datetime(dateReservation, '+0 seconds') IS dateReservation)
 );
-
 COMMIT;

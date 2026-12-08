@@ -47,6 +47,7 @@ class AuthController
         }
 
         session_regenerate_id(true);
+        $_SESSION = [];
         $_SESSION['user'] = $user;
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         Flight::redirect($user['role'] === 'ADMIN' ? '/admin-page' : '/user-page');
@@ -60,7 +61,7 @@ class AuthController
         }
         $_SESSION = [];
         session_regenerate_id(true);
-        Flight::redirect('/login');
+        Flight::redirect('/backoffice/login');
     }
 
     public static function hasValidToken(): bool

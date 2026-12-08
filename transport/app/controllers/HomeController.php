@@ -8,6 +8,11 @@ class HomeController
 {
     public static function showHome(): void
     {
+        if (isset($_SESSION['client'])) {
+            Flight::response()->header('Cache-Control', 'no-store');
+            Flight::render('client/home', ['client' => $_SESSION['client']]);
+            return;
+        }
         $user = $_SESSION['user'] ?? null;
         Flight::redirect($user ? ($user['role'] === 'ADMIN' ? '/admin-page' : '/user-page') : '/login');
     }
@@ -26,7 +31,7 @@ class HomeController
     {
         $user = $_SESSION['user'] ?? null;
         if (!$user) {
-            Flight::redirect('/login');
+            Flight::redirect('/backoffice/login');
             return;
         }
         if ($user['role'] !== $role) {

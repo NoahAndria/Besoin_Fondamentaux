@@ -18,7 +18,6 @@ assert((int) $db->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table'
 
 $db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $db->exec(file_get_contents(__DIR__ . '/../sql/schema.sql'));
-$db->exec(file_get_contents(__DIR__ . '/../sql/schema.sql'));
 foreach (['roles', 'users', 'tasks', 'task_details', 'client', 'marque', 'categorie', 'circuit', 'vehicule', 'circuit_vehicule', 'reservation'] as $table) {
     assert((int) $db->query('SELECT COUNT(*) FROM ' . $table)->fetchColumn() === 0);
 }
@@ -64,27 +63,31 @@ function request(string $method, string $url, array $data = []): array
     return [Flight::response()->status(), Flight::response()->headers(), $body];
 }
 
+require __DIR__ . '/clients.php';
+
 assert(request('GET', '/')[1]['Location'] === '/login');
-assert(request('GET', '/user-page')[1]['Location'] === '/login');
-assert(request('GET', '/admin-page')[1]['Location'] === '/login');
-assert(request('GET', '/tasks')[1]['Location'] === '/login');
-assert(request('GET', '/tasks/1')[1]['Location'] === '/login');
-assert(request('GET', '/admin/users')[1]['Location'] === '/login');
-assert(request('POST', '/admin/users/2/toggle-active')[1]['Location'] === '/login');
-[$status, $headers, $body] = request('GET', '/login');
-assert($status === 200 && strpos($body, '<h1>Login</h1>') !== false, var_export([$status, $headers, $body], true));
+assert(request('GET', '/user-page')[1]['Location'] === '/backoffice/login');
+assert(request('GET', '/admin-page')[1]['Location'] === '/backoffice/login');
+assert(request('GET', '/tasks')[1]['Location'] === '/backoffice/login');
+assert(request('GET', '/tasks/1')[1]['Location'] === '/backoffice/login');
+assert(request('GET', '/admin/users')[1]['Location'] === '/backoffice/login');
+assert(request('POST', '/admin/users/2/toggle-active')[1]['Location'] === '/backoffice/login');
+[$status, $headers, $body] = request('GET', '/backoffice/login');
+assert($status === 200 && strpos($body, '<h1>Backoffice login</h1>') !== false, var_export([$status, $headers, $body], true));
+assert(strpos($body, 'action="/backoffice/login"') !== false);
+assert(strpos($body, '>Log in to backoffice</button>') !== false);
 assert($headers['X-Content-Type-Options'] === 'nosniff');
 assert(strpos($body, 'src="/js/login-validation.js"') !== false);
 assert(strpos($body, 'nonce="' . Flight::get('csp_nonce') . '"') !== false);
-assert(request('POST', '/login', ['email' => 'admin@example.com', 'password' => 'Admin123!'])[0] === 403);
+assert(request('POST', '/backoffice/login', ['email' => 'admin@example.com', 'password' => 'Admin123!'])[0] === 403);
 
 foreach ([['admin@example.com', 'wrong'], ['missing@example.com', 'User123!'], ["' OR 1=1 --", 'Admin123!']] as [$email, $password]) {
-    $response = request('POST', '/login', ['email' => $email, 'password' => $password, 'csrf_token' => $_SESSION['csrf_token']]);
+    $response = request('POST', '/backoffice/login', ['email' => $email, 'password' => $password, 'csrf_token' => $_SESSION['csrf_token']]);
     assert($response[0] === 401 && strpos($response[2], 'Invalid email or password.') !== false);
     assert(!isset($_SESSION['user']));
 }
-assert(request('POST', '/login', ['email' => ['bad'], 'password' => ['bad'], 'csrf_token' => $_SESSION['csrf_token']])[0] === 401);
-$response = request('POST', '/login', ['email' => '<script>alert(1)</script>', 'password' => 'bad', 'csrf_token' => $_SESSION['csrf_token']]);
+assert(request('POST', '/backoffice/login', ['email' => ['bad'], 'password' => ['bad'], 'csrf_token' => $_SESSION['csrf_token']])[0] === 401);
+$response = request('POST', '/backoffice/login', ['email' => '<script>alert(1)</script>', 'password' => 'bad', 'csrf_token' => $_SESSION['csrf_token']]);
 assert($response[0] === 401 && strpos($response[2], '<script>alert(1)</script>') === false);
 
 foreach ($accounts as $account) {
@@ -92,12 +95,12 @@ foreach ($accounts as $account) {
     $page = $role === 'ADMIN' ? '/admin-page' : '/user-page';
     $oldId = session_id();
     $oldToken = $_SESSION['csrf_token'];
-    $response = request('POST', '/login', ['email' => ' ' . $account['email'] . ' ', 'password' => $role === 'ADMIN' ? 'Admin123!' : 'User123!', 'csrf_token' => $oldToken]);
+    $response = request('POST', '/backoffice/login', ['email' => ' ' . $account['email'] . ' ', 'password' => $role === 'ADMIN' ? 'Admin123!' : 'User123!', 'csrf_token' => $oldToken]);
     assert($response[0] === 303 && $response[1]['Location'] === $page);
     assert(session_id() !== $oldId && $_SESSION['csrf_token'] !== $oldToken);
     assert($_SESSION['user']['role'] === $role && !isset($_SESSION['user']['password_hash']));
     assert(request('GET', '/')[1]['Location'] === $page);
-    assert(request('GET', '/login')[1]['Location'] === '/');
+    assert(request('GET', '/backoffice/login')[1]['Location'] === '/');
     $response = request('GET', $page);
     assert($response[0] === 200 && strpos($response[2], $account['email']) !== false);
     assert($response[1]['Cache-Control'] === 'no-store');
@@ -136,11 +139,11 @@ foreach ($accounts as $account) {
     assert(request('GET', $role === 'ADMIN' ? '/user-page' : '/admin-page')[0] === 403);
     assert(request('POST', '/logout', ['csrf_token' => 'invalid'])[0] === 403);
     assert(isset($_SESSION['user']));
-    assert(request('POST', '/logout', ['csrf_token' => $_SESSION['csrf_token']])[1]['Location'] === '/login');
+    assert(request('POST', '/logout', ['csrf_token' => $_SESSION['csrf_token']])[1]['Location'] === '/backoffice/login');
     assert(!isset($_SESSION['user']));
-    assert(request('GET', $page)[1]['Location'] === '/login');
-    assert(request('GET', '/tasks')[1]['Location'] === '/login');
-    assert(request('GET', '/tasks/1')[1]['Location'] === '/login');
+    assert(request('GET', $page)[1]['Location'] === '/backoffice/login');
+    assert(request('GET', '/tasks')[1]['Location'] === '/backoffice/login');
+    assert(request('GET', '/tasks/1')[1]['Location'] === '/backoffice/login');
 }
 
 $regularUserId = $db->query("SELECT id FROM users WHERE email = 'user@example.com'")->fetchColumn();
@@ -164,7 +167,7 @@ assert(strpos($body, '<script>') === false);
 $statement->execute(['user@example.com', $regularUserId]);
 
 $regularSession = $_SESSION;
-$response = request('POST', '/login', ['email' => 'admin@example.com', 'password' => 'Admin123!', 'csrf_token' => $_SESSION['csrf_token']]);
+$response = request('POST', '/backoffice/login', ['email' => 'admin@example.com', 'password' => 'Admin123!', 'csrf_token' => $_SESSION['csrf_token']]);
 assert($response[1]['Location'] === '/admin-page');
 $adminSession = $_SESSION;
 $adminId = $_SESSION['user']['id'];
@@ -187,11 +190,11 @@ assert((int) $db->query('SELECT active FROM users WHERE id = 2')->fetchColumn() 
 assert(strpos(request('GET', '/admin/users')[2], '>Activate</button>') !== false);
 
 $_SESSION = $regularSession;
-assert(request('GET', '/tasks')[1]['Location'] === '/login');
+assert(request('GET', '/tasks')[1]['Location'] === '/backoffice/login');
 assert(!isset($_SESSION['user']));
-$response = request('POST', '/login', ['email' => 'user@example.com', 'password' => 'wrong', 'csrf_token' => $_SESSION['csrf_token']]);
+$response = request('POST', '/backoffice/login', ['email' => 'user@example.com', 'password' => 'wrong', 'csrf_token' => $_SESSION['csrf_token']]);
 assert($response[0] === 401 && strpos($response[2], 'Compte inactif') === false);
-$response = request('POST', '/login', ['email' => 'user@example.com', 'password' => 'User123!', 'csrf_token' => $_SESSION['csrf_token']]);
+$response = request('POST', '/backoffice/login', ['email' => 'user@example.com', 'password' => 'User123!', 'csrf_token' => $_SESSION['csrf_token']]);
 assert($response[0] === 403 && strpos($response[2], 'Compte inactif, contactez votre admin.') !== false);
 assert(!isset($_SESSION['user']));
 
@@ -203,8 +206,8 @@ $body = request('GET', '/admin/users')[2];
 assert(strpos($body, '&lt;script&gt;alert(4)&lt;/script&gt;') !== false && strpos($body, '<script>') === false);
 $statement->execute(['user@example.com', $regularUserId]);
 request('POST', '/logout', ['csrf_token' => $_SESSION['csrf_token']]);
-request('GET', '/login');
-assert(request('POST', '/login', ['email' => 'user@example.com', 'password' => 'User123!', 'csrf_token' => $_SESSION['csrf_token']])[1]['Location'] === '/user-page');
+request('GET', '/backoffice/login');
+assert(request('POST', '/backoffice/login', ['email' => 'user@example.com', 'password' => 'User123!', 'csrf_token' => $_SESSION['csrf_token']])[1]['Location'] === '/user-page');
 
 require __DIR__ . '/tasks.php';
 

@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\AuthController;
+use app\controllers\ClientAuthController;
 use app\controllers\AdminUserController;
 use app\controllers\HomeController;
 use app\controllers\TaskController;
@@ -9,8 +10,11 @@ use flight\net\Router;
 
 $router->group('', function (Router $router) {
     $router->get('/', [HomeController::class, 'showHome']);
-    $router->get('/login', [AuthController::class, 'showLogin']);
-    $router->post('/login', [AuthController::class, 'login']);
+    $router->get('/login', [ClientAuthController::class, 'showLogin']);
+    $router->post('/login', [ClientAuthController::class, 'login']);
+    $router->post('/client/logout', [ClientAuthController::class, 'logout']);
+    $router->get('/backoffice/login', [AuthController::class, 'showLogin']);
+    $router->post('/backoffice/login', [AuthController::class, 'login']);
     $router->post('/logout', [AuthController::class, 'logout']);
     $router->get('/user-page', [HomeController::class, 'showUserPage']);
     $router->get('/admin-page', [HomeController::class, 'showAdminPage']);
