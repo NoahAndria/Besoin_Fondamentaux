@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Login validation test</title></head>
+<body>
+    <form id="login-form">
+        <input type="email" name="email" required aria-label="Email">
+        <input type="password" name="password" required aria-label="Password">
+    </form>
+    <p id="result">Running tests...</p>
+    <script src="../public/js/login-validation.js"></script>
+    <script>
+        function assert(condition, message) {
+            if (!condition) throw new Error(message);
+        }
+
+        const form = document.getElementById('login-form');
+        for (const [value, expected] of [['', false], ['invalid', false], ['a@@example.com', false], ['user@example.com', true], ['first.last+tag@example.com', true]]) {
+            form.elements.email.value = value;
+            assert(verifyIfMail(form.elements.email) === expected, 'Email validation: ' + value);
+        }
+        for (const [value, expected] of [['', false], ['x', true], [' ', true]]) {
+            form.elements.password.value = value;
+            assert(verifyPassword(form.elements.password) === expected, 'Password validation');
+        }
+        for (const [email, password, blocked] of [['', '', true], ['invalid', 'x', true], ['user@example.com', '', true], ['user@example.com', 'x', false]]) {
+            form.elements.email.value = email;
+            form.elements.password.value = password;
+            const event = new Event('submit', {cancelable: true});
+            form.dispatchEvent(event);
+            assert(event.defaultPrevented === blocked, 'Form submission: ' + email + ', password length ' + password.length);
+        }
+        form.elements.email.value = 'invalid';
+        form.elements.email.dispatchEvent(new Event('input'));
+        assert(form.elements.email.validationMessage !== '', 'Show email error');
+        form.elements.email.value = 'fixed@example.com';
+        form.elements.email.dispatchEvent(new Event('input'));
+        assert(form.elements.email.validationMessage === '', 'Clear email error after correction');
+        form.elements.password.value = '';
+        form.elements.password.dispatchEvent(new Event('input'));
+        assert(form.elements.password.validationMessage !== '', 'Show password error');
+        form.elements.password.value = 'x';
+        form.elements.password.dispatchEvent(new Event('input'));
+        assert(form.elements.password.validationMessage === '', 'Clear password error after correction');
+        document.getElementById('result').textContent = 'Login validation tests passed.';
+    </script>
+</body>
+</html>
