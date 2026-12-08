@@ -119,7 +119,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "TODO.md",
+                "file": "Flightphp-Avancement-20261208.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -138,7 +138,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "TODO.md",
+                "file": "Flightphp-Avancement-20261208.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -181,7 +181,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "TODO.md",
+                "file": "Flightphp-Avancement-20261208.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -208,10 +208,41 @@
       "bases:Create new base": false
     }
   },
-  "active": "70db69f8471f1b8e",
+  "active": "4ca89b4c78a15d7f",
   "lastOpenFiles": [
+    "COMPREHENSION.md",
     "Flightphp-Avancement-20261208.md",
+    "transport/vendor/tracy/tracy/src/Tracy/BlueScreen/assets/section-stack-exception.phtml",
+    "transport/vendor/tracy/tracy/src/Tracy/BlueScreen/assets/section-stack-sourceFile.phtml",
+    "transport/vendor/tracy/tracy/src/Tracy/BlueScreen/assets/section-stack-callStack.phtml",
+    "transport/vendor/tracy/tracy/src/Tracy/BlueScreen/assets/section-stack-generator.phtml",
+    "transport/vendor/tracy/tracy/src/Tracy/BlueScreen/assets/section-stack-fiber.phtml",
+    "transport/vendor/tracy/tracy/src/Tracy/Bar/panels/warnings.panel.phtml",
+    "transport/vendor/tracy/tracy/src/Tracy/BlueScreen/assets/section-lastMutedError.phtml",
+    "transport/vendor/tracy/tracy/src/Tracy/BlueScreen/assets/section-http.phtml",
+    "transport/vendor/tracy/tracy/src/Tracy/BlueScreen/assets/section-header.phtml",
+    "transport/vendor/tracy/tracy/src/Tracy/BlueScreen/assets/section-exception-causedBy.phtml",
+    "transport/vendor/tracy/tracy/examples/assets/arrow.png",
+    "transport/vendor/nette/utils/readme.md",
+    "transport/vendor/nette/utils/license.md",
+    "transport/vendor/nette/php-generator/readme.md",
+    "transport/vendor/nette/php-generator/license.md",
+    "transport/vendor/flightphp/tracy-extensions/flight-var-data.png",
+    "transport/vendor/flightphp/tracy-extensions/flight-tracy-bar.png",
+    "transport/vendor/flightphp/tracy-extensions/flight-request.png",
+    "transport/vendor/flightphp/tracy-extensions/flight-db.png",
+    "transport/vendor/flightphp/tracy-extensions/README.md",
+    "transport/vendor/tracy/tracy/readme.md",
+    "transport/vendor/tracy/tracy/license.md",
+    "transport/vendor/flightphp/runway/README.md",
+    "transport/vendor/flightphp/core/README.md",
+    "transport/vendor/flightphp/core/CONTRIBUTING.md",
+    "transport/vendor/adhocore/cli/README.md",
+    "transport/vendor/adhocore/cli/CHANGELOG.md",
+    "transport/sql/uchis-todo.md",
+    "transport/README.md",
     "TODO.md",
+    "tasky/sql/uchis-todo.md",
     "README.md",
     "Flightphp-Avancement-20260712.md"
   ]

@@ -13,7 +13,7 @@
 | Membre 2 (user git)                         | uchi-fiti                                             |
 | ETU 2 (numéro étudiant du membre 2)         | 4171                                                  |
 | Contexte choisi (gargote, papeterie, autre) | taxi-brousse                                          |
-| Nom du projet                               | trans-uchi                                            |
+| Nom du projet                               | transport                                             |
 | Adresse du dépôt Git                        | https://github.com/NoahAndria/Besoin_Fondamentaux.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
@@ -26,7 +26,7 @@
 - [ ] Les rôles et la protection des routes fonctionnent
 - [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
 - [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
 
