@@ -2,6 +2,7 @@
 
 use app\controllers\AuthController;
 use app\controllers\ClientAuthController;
+use app\controllers\ClientController;
 use app\controllers\CircuitController;
 use app\controllers\VehiculeController;
 use app\controllers\AdminUserController;
@@ -27,6 +28,9 @@ $router->group('', function (Router $router) {
     $router->post('/backoffice/vehicules/create', [VehiculeController::class, 'create']);
     $router->get('/backoffice/vehicules/@id:[1-9][0-9]*/edit', [VehiculeController::class, 'edit']);
     $router->post('/backoffice/vehicules/@id:[1-9][0-9]*/edit', [VehiculeController::class, 'edit']);
+    $router->get('/backoffice/clients', [ClientController::class, 'index']);
+    $router->get('/backoffice/clients/@id:[1-9][0-9]*/edit', [ClientController::class, 'edit']);
+    $router->post('/backoffice/clients/@id:[1-9][0-9]*/edit', [ClientController::class, 'edit']);
     $router->post('/logout', [AuthController::class, 'logout']);
     $router->get('/user-page', [HomeController::class, 'showUserPage']);
     $router->get('/admin-page', [HomeController::class, 'showAdminPage']);

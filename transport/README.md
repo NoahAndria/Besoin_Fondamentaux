@@ -40,6 +40,12 @@ with its registration, existing brand and category, Wi-Fi, and availability.
 Registration numbers must be unique regardless of case. Both backoffice roles have
 access; edits keep the vehicle ID, circuit assignments, and reservations.
 
+The Clients sidebar link opens `/backoffice/clients`, with a Modify button for each
+client. Both backoffice roles can edit the name and unique telephone number at
+`/backoffice/clients/{id}/edit`. Phone numbers remain text, including leading zeros
+and any entered formatting; the updated number is used for login. Passwords and
+reservations are preserved, and password hashes are never included in these pages.
+
 These are public development credentials; remove these accounts before deployment.
 The included database contains only demo data. Keep databases with real user data
 out of commits.
