@@ -9,12 +9,15 @@ class HomeController
     public static function showHome(): void
     {
         if (isset($_SESSION['client'])) {
-            Flight::response()->header('Cache-Control', 'no-store');
-            Flight::render('client/home', ['client' => $_SESSION['client']]);
+            Flight::redirect('/client/departs');
             return;
         }
         $user = $_SESSION['user'] ?? null;
-        Flight::redirect($user ? ($user['role'] === 'ADMIN' ? '/admin-page' : '/user-page') : '/login');
+        if ($user) {
+            Flight::redirect($user['role'] === 'ADMIN' ? '/admin-page' : '/user-page');
+            return;
+        }
+        Flight::render('client/landing');
     }
 
     public static function showUserPage(): void

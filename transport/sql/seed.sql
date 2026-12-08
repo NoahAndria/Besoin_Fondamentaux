@@ -104,22 +104,22 @@ INSERT INTO circuit (id, label, duree_estimee_minutes, prix_ar) VALUES
     (3, 'Tana → Toamasina', 480, 45000),
     (4, 'Tana → Antsirabe', 240, 20000);
 
-INSERT INTO vehicule (id, immatriculation, id_marque, id_categorie, wifi, disponible) VALUES
-    (1, 'BUS-DEMO-01', 1, 2, 1, 1),
-    (2, 'BUS-DEMO-02', 2, 1, 0, 1),
-    (3, 'BUS-DEMO-03', 3, 1, 0, 1),
-    (4, 'BUS-DEMO-04', 1, 2, 1, 0);
+INSERT INTO vehicule (id, immatriculation, id_marque, id_categorie, wifi, disponible, nombre_places) VALUES
+    (1, 'BUS-DEMO-01', 1, 2, 1, 1, 14),
+    (2, 'BUS-DEMO-02', 2, 1, 0, 1, 16),
+    (3, 'BUS-DEMO-03', 3, 1, 0, 1, 12),
+    (4, 'BUS-DEMO-04', 1, 2, 1, 0, 14);
 
 INSERT INTO circuit_vehicule (id, id_vehicule, id_circuit, depart) VALUES
-    (1, 1, 1, '2027-01-14 08:00:00'),
-    (2, 1, 2, '2027-02-14 08:00:00'),
-    (3, 2, 3, '2026-12-14 08:00:00'),
-    (4, 3, 4, '2027-01-01 08:00:00'),
-    (5, 4, 1, '2026-12-15 08:00:00');
+    (1, 1, 1, datetime('now', '+3 hours', 'start of day', '+7 days', '+8 hours')),
+    (2, 1, 2, datetime('now', '+3 hours', 'start of day', '+8 days', '+8 hours')),
+    (3, 2, 3, datetime('now', '+3 hours', 'start of day', '+2 days', '+8 hours')),
+    (4, 3, 4, datetime('now', '+3 hours', 'start of day', '+4 days', '+8 hours')),
+    (5, 4, 1, datetime('now', '+3 hours', 'start of day', '+3 days', '+8 hours'));
 
-INSERT INTO reservation (id, id_reserveur, id_vehicule, id_circuit, dateReservation) VALUES
-    (1, 1, 1, 1, '2027-01-08 10:15:00'),
-    (2, 2, 1, 1, '2027-01-09 14:30:00'),
-    (3, 3, 2, 3, '2027-01-10 09:00:00');
+INSERT INTO reservation (id, id_reserveur, id_depart, dateReservation) VALUES
+    (1, 1, 1, datetime('now', '+3 hours')),
+    (2, 2, 1, datetime('now', '+3 hours')),
+    (3, 3, 3, datetime('now', '+3 hours'));
 
 COMMIT;

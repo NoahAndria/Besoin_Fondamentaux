@@ -33,6 +33,8 @@
                         <option value="<?= htmlspecialchars($category['id'], ENT_QUOTES, 'UTF-8') ?>" <?= $vehicule['id_categorie'] == $category['id'] ? 'selected' : '' ?>><?= htmlspecialchars($category['label'], ENT_QUOTES, 'UTF-8') ?></option>
                     <?php endforeach; ?>
                 </select>
+                <label for="places">Nombre de places</label>
+                <input id="places" name="nombre_places" type="number" min="1" step="1" required value="<?= htmlspecialchars($vehicule['nombre_places'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                 <label for="wifi">Wi-Fi</label>
                 <select id="wifi" name="wifi" required>
                     <option value="0" <?= $vehicule['wifi'] == '0' ? 'selected' : '' ?>>Non</option>
