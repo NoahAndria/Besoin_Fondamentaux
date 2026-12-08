@@ -3,6 +3,8 @@
 namespace app\controllers;
 
 use app\repositories\DepartRepository;
+use app\repositories\CircuitRepository;
+use app\repositories\VehiculeRepository;
 use Flight;
 
 class ClientDepartController
@@ -12,8 +14,32 @@ class ClientDepartController
         if (!self::authorize()) {
             return;
         }
+        $filters = ['categorie' => '', 'circuit' => '', 'recherche' => '', 'tri' => 'date'];
+        foreach ($filters as $field => $default) {
+            $value = Flight::request()->query[$field] ?? $default;
+            if (!is_string($value)) {
+                Flight::halt(400, 'Paramètres de recherche invalides.');
+                return;
+            }
+            $filters[$field] = trim($value);
+        }
+        foreach (['categorie', 'circuit'] as $field) {
+            if ($filters[$field] !== '' && filter_var($filters[$field], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
+                Flight::halt(400, 'Filtre de catégorie ou de circuit invalide.');
+                return;
+            }
+        }
+        if (!isset(DepartRepository::SORTS[$filters['tri']]) || preg_match('/\A[^\x00-\x1F\x7F]{0,200}\z/u', $filters['recherche']) !== 1) {
+            Flight::halt(400, 'Paramètres de recherche ou de tri invalides.');
+            return;
+        }
         $departs = new DepartRepository(Flight::db());
-        Flight::render('client/departs', ['departs' => $departs->findUpcoming()]);
+        Flight::render('client/departs', [
+            'departs' => $departs->findUpcoming($filters),
+            'filters' => $filters,
+            'categories' => (new VehiculeRepository(Flight::db()))->findCategories(),
+            'circuits' => (new CircuitRepository(Flight::db()))->findAll(),
+        ]);
     }
 
     public static function show(string $id): void

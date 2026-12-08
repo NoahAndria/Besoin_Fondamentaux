@@ -8,6 +8,13 @@ class DepartRepository
 {
     private PDO $pdo;
 
+    public const SORTS = [
+        'date' => 'd.depart ASC',
+        'date_desc' => 'd.depart DESC',
+        'prix' => 'c.prix_ar ASC',
+        'prix_desc' => 'c.prix_ar DESC',
+    ];
+
     private const DEPARTS = "
         SELECT d.id, d.depart, c.label AS circuit, c.duree_estimee_minutes, c.prix_ar,
                v.immatriculation, v.wifi, v.disponible, v.nombre_places, m.libelle AS marque, ca.label AS categorie,
@@ -26,11 +33,24 @@ class DepartRepository
         $this->pdo = $pdo;
     }
 
-    public function findUpcoming(): array
+    public function findUpcoming(array $filters = []): array
     {
-        return $this->pdo->query(self::DEPARTS . "
-            WHERE d.depart > datetime('now', '+3 hours') AND v.disponible = 1
-            ORDER BY d.depart, d.id")->fetchAll(PDO::FETCH_ASSOC);
+        $sql = self::DEPARTS . " WHERE d.depart > datetime('now', '+3 hours') AND v.disponible = 1";
+        $params = [];
+        foreach (['categorie' => 'v.id_categorie', 'circuit' => 'd.id_circuit'] as $field => $column) {
+            if (($filters[$field] ?? '') !== '') {
+                $sql .= ' AND ' . $column . ' = :' . $field;
+                $params[$field] = $filters[$field];
+            }
+        }
+        if (($filters['recherche'] ?? '') !== '') {
+            $sql .= " AND (c.label LIKE :recherche ESCAPE '!' OR m.libelle LIKE :recherche ESCAPE '!' OR v.immatriculation LIKE :recherche ESCAPE '!')";
+            $params['recherche'] = '%' . strtr($filters['recherche'], ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+        }
+        $order = self::SORTS[$filters['tri'] ?? 'date'] ?? self::SORTS['date'];
+        $statement = $this->pdo->prepare($sql . ' ORDER BY ' . $order . ', d.depart ASC, d.id ASC');
+        $statement->execute($params);
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function findById(string $id): ?array

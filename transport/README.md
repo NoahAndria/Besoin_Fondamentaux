@@ -9,6 +9,12 @@ The demo telephone numbers are `0300000001`, `0300000002`, and `0300000003`,
 with the password `test`. Telephone numbers remain text to preserve leading zeros.
 The public landing page is at `/` and registration is at `/inscription`.
 Clients arrive at `/client/departs` after signing in or registering.
+The departures list supports category and circuit filters, text search on the
+circuit, brand, or registration, and sorting by departure date or price. The GET
+parameters `categorie`, `circuit`, `recherche`, and `tri` keep selections in the URL
+so reloading, sharing the link, or using browser history restores the same list.
+For example: `/client/departs?categorie=2&circuit=1&recherche=Majunga&tri=prix`.
+An empty result explains that no departure matches and offers a reset link.
 Client logout submits to `/client/logout`. Client sessions do not grant backoffice
 access; signing into either area replaces the previous login.
 
