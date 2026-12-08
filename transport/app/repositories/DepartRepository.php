@@ -91,6 +91,20 @@ class DepartRepository
         ")->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // shortcut: booking prices are not stored, snapshot unit prices when historical revenue must remain fixed.
+    public function dashboardStats(): array
+    {
+        return $this->pdo->query("
+            SELECT COUNT(*) AS total_reservations,
+                   COUNT(CASE WHEN date(r.dateReservation) = date('now', '+3 hours') THEN 1 END) AS reservations_du_jour,
+                   COALESCE(SUM(CASE WHEN r.statut = 'envoye' THEN r.nombre_places * c.prix_ar ELSE 0 END), 0) AS chiffre_affaires,
+                   date('now', '+3 hours') AS jour
+            FROM reservation r
+            JOIN circuit_vehicule d ON d.id = r.id_depart
+            JOIN circuit c ON c.id = d.id_circuit
+        ")->fetch(PDO::FETCH_ASSOC);
+    }
+
     public function cancelReservation(string $id): bool
     {
         $statement = $this->pdo->prepare("UPDATE reservation SET statut = 'annule' WHERE id = ?");
