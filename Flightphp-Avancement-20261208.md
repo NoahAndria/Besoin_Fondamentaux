@@ -6,15 +6,15 @@
 
 ## Identité du binôme
 
-| Champ                                       | Valeur       |
-| ------------------------------------------- | ------------ |
-| Membre 1 (user git)                         | NoahAndria   |
-| ETU 1 (numéro étudiant du membre 1)         | 3915         |
-| Membre 2 (user git)                         | uchi-fiti    |
-| ETU 2 (numéro étudiant du membre 2)         | 4171         |
-| Contexte choisi (gargote, papeterie, autre) | taxi-brousse |
-| Nom du projet                               | trans-uchi   |
-| Adresse du dépôt Git                        |              |
+| Champ                                       | Valeur                                                |
+| ------------------------------------------- | ----------------------------------------------------- |
+| Membre 1 (user git)                         | NoahAndria                                            |
+| ETU 1 (numéro étudiant du membre 1)         | 3915                                                  |
+| Membre 2 (user git)                         | uchi-fiti                                             |
+| ETU 2 (numéro étudiant du membre 2)         | 4171                                                  |
+| Contexte choisi (gargote, papeterie, autre) | taxi-brousse                                          |
+| Nom du projet                               | trans-uchi                                            |
+| Adresse du dépôt Git                        | https://github.com/NoahAndria/Besoin_Fondamentaux.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -34,18 +34,18 @@
 
 ## Vue d'ensemble
 
-| # | Étape | Statut | Date de fin |
-|---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| #   | Étape                                         | Statut  | Date de fin |
+| --- | --------------------------------------------- | ------- | ----------- |
+| 1   | Produits et catégories                        | À faire | …           |
+| 2   | Commandes et lignes de commande               | À faire | …           |
+| 3   | Tri, recherche et filtres                     | À faire | …           |
+| 4   | Formulaires complets                          | À faire | …           |
+| 5   | Suppression logique et suppression définitive | À faire | …           |
+| 6   | Tableau de bord                               | À faire | …           |
+| 7   | Profil et paramètres                          | À faire | …           |
+| 8   | Navigation et retours à l'utilisateur         | À faire | …           |
+| 9   | Design finalisé                               | À faire | …           |
+| 10  | Jalon final et démonstration                  | À faire | …           |
 
 ---
 
