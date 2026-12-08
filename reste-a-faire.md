@@ -1,0 +1,14 @@
+barre de navigation
+
+Tri et recherche filtre
+Tableau de bord: total reservation, reservations du jour, chiffres d'affaire
+Bread Crumbs
+Jeton double envoi
+
+Suppression logique
+Profil user: modif mdp en saisissant l'ancien et en tapant 2  fois le nouveau, mail, et telephone
+
+Old values sur les formulaires en cas d'erreur
+Message d'erreur pres du camp concerne
+Validation cote serveur
+Indicateur de chargement
