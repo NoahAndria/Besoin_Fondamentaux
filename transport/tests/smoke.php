@@ -210,6 +210,8 @@ request('GET', '/backoffice/login');
 assert(request('POST', '/backoffice/login', ['email' => 'user@example.com', 'password' => 'User123!', 'csrf_token' => $_SESSION['csrf_token']])[1]['Location'] === '/user-page');
 
 require __DIR__ . '/tasks.php';
+require __DIR__ . '/circuits.php';
+require __DIR__ . '/vehicules.php';
 
 session_destroy();
 echo "Login, task and admin user smoke tests passed.\n";

@@ -34,6 +34,12 @@ these pages. Circuit forms require a unique label of 1–200 characters, a posit
 integer duration in minutes, and an integer price in ariary of zero or more.
 Changes preserve the circuit ID and its existing vehicle assignments and reservations.
 
+Vehicle creation and listing are available from the same sidebar at
+`/backoffice/vehicules/create` and `/backoffice/vehicules`. Each vehicle can be edited
+with its registration, existing brand and category, Wi-Fi, and availability.
+Registration numbers must be unique regardless of case. Both backoffice roles have
+access; edits keep the vehicle ID, circuit assignments, and reservations.
+
 These are public development credentials; remove these accounts before deployment.
 The included database contains only demo data. Keep databases with real user data
 out of commits.
