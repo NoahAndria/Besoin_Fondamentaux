@@ -214,6 +214,7 @@ require __DIR__ . '/tasks.php';
 require __DIR__ . '/circuits.php';
 require __DIR__ . '/vehicules.php';
 require __DIR__ . '/backoffice-clients.php';
+require __DIR__ . '/backoffice-reservations.php';
 
 session_destroy();
 echo "Login, task and admin user smoke tests passed.\n";

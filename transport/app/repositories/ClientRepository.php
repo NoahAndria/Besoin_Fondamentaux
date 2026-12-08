@@ -35,6 +35,8 @@ class ClientRepository
         ');
         $statement->execute([$name, $tel, $passwordHash]);
         return $statement->rowCount() === 1 ? $this->findById($this->pdo->lastInsertId()) : null;
+    }
+    
     public function findAll(): array
     {
         return $this->pdo->query('SELECT id, nom, tel FROM client ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);

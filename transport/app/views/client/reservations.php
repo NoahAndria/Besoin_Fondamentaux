@@ -23,6 +23,7 @@ require __DIR__ . '/../partials/client-header.php';
                             <span class="card-arrow" aria-hidden="true">↗</span>
                         </div>
                         <h2><?= $escape($reservation['circuit']) ?></h2>
+                        <p>Statut : <?= $reservation['statut'] === 'annule' ? 'Annulée' : 'Envoyée' ?></p>
                         <p>Départ le <?= $escape($date($reservation['depart'])) ?>
                             <small class="reservation-date">Réservée le <?= $escape($date($reservation['dateReservation'])) ?></small>
                         </p>

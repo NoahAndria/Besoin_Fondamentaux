@@ -26,11 +26,13 @@ sqlite3 -bail sql/tasky.db < sql/schema.sql
 sqlite3 -bail sql/tasky.db < sql/seed.sql
 ```
 
-Si vous avez déjà une base issue de la version précédente, sauvegardez-la et appliquez cette migration une seule fois. Renseignez ensuite les capacités dans le formulaire d’édition des véhicules du back-office.
+La structure des départs et réservations est intégrée dans `schema.sql` : aucun fichier de migration séparé n’est nécessaire pour une nouvelle base.
+
+Pour une base utilisant déjà `reservation.id_depart` mais sans colonne `statut`, sauvegardez-la puis ajoutez cette colonne une seule fois. Les réservations existantes prendront le statut `envoye`.
 
 ```sh
 sqlite3 sql/tasky.db ".backup 'tasky-avant-reservations.db'"
-sqlite3 -bail sql/tasky.db < sql/migrate-reservations.sql
+sqlite3 -bail sql/tasky.db "ALTER TABLE reservation ADD COLUMN statut TEXT NOT NULL DEFAULT 'envoye' CHECK (statut IN ('envoye', 'annule'));"
 ```
 
 ## Démarrer le serveur

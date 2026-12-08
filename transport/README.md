@@ -39,6 +39,12 @@ client. Both backoffice roles can edit the name and unique telephone number at
 and any entered formatting; the updated number is used for login. Passwords and
 reservations are preserved, and password hashes are never included in these pages.
 
+The Réservations sidebar link opens `/backoffice/reservations` for both backoffice
+roles. It lists every reservation with its client, departure, vehicle, seats, and
+status. New reservations default to `envoye`; Annuler changes the status to `annule`
+without deleting the booking. Cancelled reservations release their seats, remain
+visible in the client's history, and cannot be restored by replaying their confirmation.
+
 These are public development credentials; remove these accounts before deployment.
 Keep databases with real user data out of commits.
 

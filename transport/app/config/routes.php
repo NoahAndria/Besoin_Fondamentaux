@@ -6,6 +6,7 @@ use app\controllers\ClientDepartController;
 use app\controllers\ClientController;
 use app\controllers\CircuitController;
 use app\controllers\VehiculeController;
+use app\controllers\ReservationController;
 use app\controllers\AdminUserController;
 use app\controllers\HomeController;
 use app\controllers\TaskController;
@@ -38,6 +39,8 @@ $router->group('', function (Router $router) {
     $router->get('/backoffice/clients', [ClientController::class, 'index']);
     $router->get('/backoffice/clients/@id:[1-9][0-9]*/edit', [ClientController::class, 'edit']);
     $router->post('/backoffice/clients/@id:[1-9][0-9]*/edit', [ClientController::class, 'edit']);
+    $router->get('/backoffice/reservations', [ReservationController::class, 'index']);
+    $router->post('/backoffice/reservations/@id:[1-9][0-9]*/annuler', [ReservationController::class, 'cancel']);
     $router->post('/logout', [AuthController::class, 'logout']);
     $router->get('/user-page', [HomeController::class, 'showUserPage']);
     $router->get('/admin-page', [HomeController::class, 'showAdminPage']);

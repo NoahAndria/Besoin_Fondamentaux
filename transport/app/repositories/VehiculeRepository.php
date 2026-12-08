@@ -54,6 +54,7 @@ class VehiculeRepository
             WHERE id = :id AND NOT EXISTS (
                 SELECT 1 FROM circuit_vehicule d JOIN reservation r ON r.id_depart = d.id
                 WHERE d.id_vehicule = vehicule.id AND d.depart > datetime('now', '+3 hours')
+                    AND r.statut = 'envoye'
                 GROUP BY d.id HAVING SUM(r.nombre_places) > :places
             )
         ");
