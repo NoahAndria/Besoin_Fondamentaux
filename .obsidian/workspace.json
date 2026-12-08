@@ -190,6 +190,10 @@
   },
   "active": "4ca89b4c78a15d7f",
   "lastOpenFiles": [
+    "transport/app/log/exception.log",
+    "transport/app/log/exception--2026-12-08--07-52--1e5cef91a8.html",
+    "transport/app/log/error.log",
+    "reste-a-faire.md",
     "transport/sql/tasky.db-journal",
     "transport/sql/tasky.db",
     "transport/tests/vehicules.php",
@@ -199,9 +203,6 @@
     "transport/tests/backoffice-clients.php",
     "transport/public/js/booking.js",
     "transport/public/images/taxi-brousse-madagascar.webp",
-    "transport/public/images",
-    "transport/public/css/transport.css",
-    "transport/app/views/vehicules/index.php",
     "TODO.md",
     "COMPREHENSION.md",
     "Modification application.md",
@@ -232,7 +233,6 @@
     "tasky/vendor/nette/php-generator/readme.md",
     "tasky/vendor/nette/utils/license.md",
     "tasky/vendor/nette/php-generator/license.md",
-    "tasky/vendor/flightphp/core/README.md",
     "tasky/vendor/flightphp/tracy-extensions/flight-tracy-bar.png",
     "tasky/vendor/flightphp/tracy-extensions/flight-var-data.png",
     "tasky/vendor/flightphp/tracy-extensions/flight-request.png"
