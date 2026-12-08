@@ -42,7 +42,7 @@ class AdminUserController
     private static function requireAdmin(): bool
     {
         if (!isset($_SESSION['user'])) {
-            Flight::redirect('/login');
+            Flight::redirect('/backoffice/login');
             return false;
         }
         if ($_SESSION['user']['role'] !== 'ADMIN') {
