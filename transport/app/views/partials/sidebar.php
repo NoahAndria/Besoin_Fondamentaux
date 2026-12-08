@@ -3,6 +3,8 @@
     <nav aria-label="Main navigation">
         <a href="/">My account</a>
         <a href="/tasks">Tasks</a>
+        <a href="/backoffice/circuits/create">Créer un circuit</a>
+        <a href="/backoffice/circuits">Circuits</a>
         <?php if ($_SESSION['user']['role'] === 'ADMIN'): ?>
             <a href="/admin/users">Users</a>
         <?php endif; ?>

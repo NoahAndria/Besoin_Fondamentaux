@@ -27,6 +27,13 @@ Backoffice accounts:
 | user@example.com | User123! | USER | /user-page |
 | user2@example.com | User123! | USER | /user-page |
 
+The backoffice sidebar links to circuit creation at `/backoffice/circuits/create`
+and the list at `/backoffice/circuits`. Each row has a Modify link to its edit form.
+Both backoffice roles can create and edit circuits; client sessions cannot access
+these pages. Circuit forms require a unique label of 1–200 characters, a positive
+integer duration in minutes, and an integer price in ariary of zero or more.
+Changes preserve the circuit ID and its existing vehicle assignments and reservations.
+
 These are public development credentials; remove these accounts before deployment.
 The included database contains only demo data. Keep databases with real user data
 out of commits.
