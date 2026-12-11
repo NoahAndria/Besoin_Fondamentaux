@@ -67,7 +67,7 @@ class ClientProfileController
             $errors = array_filter([
                 'current_password' => !is_string($old) || $old === '' ? 'Saisissez votre mot de passe actuel.' : null,
                 'new_password' => ClientValidation::newPasswordError($new),
-                'confirm_password' => self::confirmationError($new, $confirmation),
+                'confirm_password' => ClientValidation::confirmationError($new, $confirmation),
             ]);
             $clients = new ClientRepository(Flight::db());
             $id = (string) $_SESSION['client']['id'];
@@ -91,14 +91,6 @@ class ClientProfileController
             Flight::response()->status(422);
         }
         Flight::render('client/password', ['errors' => $errors]);
-    }
-
-    private static function confirmationError($new, $confirmation): ?string
-    {
-        if (!is_string($confirmation) || $confirmation === '') {
-            return 'Saisissez de nouveau votre nouveau mot de passe.';
-        }
-        return $new !== $confirmation ? 'Les deux nouveaux mots de passe doivent être identiques.' : null;
     }
 
     private static function saved(string $notice): void

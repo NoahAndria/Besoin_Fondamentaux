@@ -26,7 +26,7 @@
 - [x] Tri, recherche et filtres fonctionnent côté serveur
 - [x] La suppression logique (`deleted_at`) fonctionne
 - [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
-- [ ] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
+- [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
 **Points du niveau 2 encore fragiles à corriger avant de continuer :**  Pas de ligne de commande pour notre projet puisque le client peut juste réserver.
 
@@ -34,28 +34,28 @@
 
 ## Vue d'ensemble
 
-| # | Étape | Statut | Date de fin |
-|---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
-| 3 | Journal des actions sensibles | À faire | … |
-| 4 | Historique des changements de statut des commandes | À faire | … |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | À faire | … |
+| #   | Étape                                              | Statut  | Date de fin |
+| --- | -------------------------------------------------- | ------- | ----------- |
+| 1   | Mot de passe oublié                                | À faire | …           |
+| 2   | Vérification de l'adresse e-mail                   | À faire | …           |
+| 3   | Journal des actions sensibles                      | À faire | …           |
+| 4   | Historique des changements de statut des commandes | À faire | …           |
+| 5   | Tests de sécurité de la partie 1                   | À faire | …           |
+| 6   | Jalon de la partie 1                               | À faire | …           |
 
 ---
 
 ## Étape 1 : Mot de passe oublié
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Fonction                                                | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------- | ---- | ---- | -------------------------------------- |
+| Page de demande de réinitialisation                     | [ ]  | …    | …                                      |
+| Jeton aléatoire stocké avec une date d'expiration       | [ ]  | …    | …                                      |
+| Lien de réinitialisation envoyé (envoi réel ou simulé)  | [ ]  | …    | …                                      |
+| Page de saisie du nouveau mot de passe                  | [ ]  | …    | …                                      |
+| Jeton à usage unique, invalidé après emploi             | [ ]  | …    | …                                      |
+| Message identique que le compte existe ou non           | [ ]  | …    | …                                      |
+| Limite du nombre de demandes par adresse ou par période | [ ]  | …    | …                                      |
 
 **Choix à justifier :**
 

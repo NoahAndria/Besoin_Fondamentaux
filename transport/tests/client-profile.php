@@ -7,7 +7,7 @@ foreach ([$profileUrl, $passwordUrl] as $url) {
     assert(request('POST', $url)[1]['Location'] === '/login');
 }
 $clients = new app\repositories\ClientRepository($db);
-$profile = $clients->create('Rasoa', '0340001098', password_hash('ancien-secret', PASSWORD_DEFAULT));
+$profile = $clients->create('Rasoa', '0340001098', password_hash('ancien-secret', PASSWORD_DEFAULT), 'rasoa@example.com');
 $_SESSION['client'] = $profile;
 [$status, $headers, $body] = request('GET', $profileUrl);
 assert($status === 200 && $headers['Cache-Control'] === 'no-store');
@@ -44,7 +44,7 @@ assert($_SESSION['csrf_token'] !== $passwordForm['csrf_token']);
 assert(strpos(request('GET', $profileUrl)[2], 'Votre mot de passe a été mis à jour.') !== false);
 request('POST', '/client/logout', ['csrf_token' => $_SESSION['csrf_token']]);
 request('GET', '/login');
-$loginForm = ['tel' => '0340001099', 'csrf_token' => $_SESSION['csrf_token']];
+$loginForm = ['mail' => $profile['mail'], 'csrf_token' => $_SESSION['csrf_token']];
 assert(request('POST', '/login', $loginForm + ['password' => 'ancien-secret'])[0] === 401);
 assert(request('POST', '/login', $loginForm + ['password' => 'nouveau-secret'])[1]['Location'] === '/client/departs');
 $db->prepare('DELETE FROM client WHERE id = ?')->execute([$profile['id']]);

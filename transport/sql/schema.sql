@@ -46,8 +46,21 @@ CREATE TABLE client (
     id INTEGER PRIMARY KEY,
     nom TEXT NOT NULL,
     tel TEXT NOT NULL UNIQUE,
-    mdp_hash TEXT NOT NULL
+    mdp_hash TEXT NOT NULL,
+    mail TEXT COLLATE NOCASE DEFAULT NULL
 );
+
+CREATE UNIQUE INDEX idx_client_mail ON client (mail);
+
+CREATE TABLE password_reset_token (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES client(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at TEXT DEFAULT NULL
+);
+
+CREATE INDEX idx_password_reset_token_user ON password_reset_token (user_id);
 
 CREATE TABLE marque (
     id INTEGER PRIMARY KEY,
