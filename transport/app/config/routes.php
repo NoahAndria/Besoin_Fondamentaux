@@ -40,6 +40,7 @@ $router->group('', function (Router $router) {
     $router->get('/backoffice/login', [AuthController::class, 'showLogin']);
     $router->post('/backoffice/login', [AuthController::class, 'login']);
     $router->get('/backoffice/dashboard', [DashboardController::class, 'index']);
+    $router->get('/admin/journal', [AdminUserController::class, 'auditLog']);
     $router->get('/backoffice/circuits', [CircuitController::class, 'index']);
     $router->get('/backoffice/circuits/create', [CircuitController::class, 'create']);
     $router->post('/backoffice/circuits/create', [CircuitController::class, 'create']);

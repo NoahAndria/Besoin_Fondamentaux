@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\repositories\AuditLogRepository;
 use app\repositories\ClientRepository;
 use app\services\ClientAuthService;
 use app\services\ClientValidation;
@@ -36,6 +37,7 @@ class ClientAuthController
             'password' => !is_string($password) || $password === '' ? 'Saisissez votre mot de passe.' : null,
         ]);
         if ($errors) {
+            (new AuditLogRepository(Flight::db()))->record('LOGIN_USER_FAILED', null, 'CLIENT', null);
             Flight::response()->status(422);
             Flight::render('auth/client-login', ['mail' => $mail, 'errors' => $errors]);
             return;
@@ -43,6 +45,7 @@ class ClientAuthController
         $auth = new ClientAuthService(new ClientRepository(Flight::db()));
         $client = $auth->authenticate($mail, $password);
         if (!$client) {
+            (new AuditLogRepository(Flight::db()))->record('LOGIN_USER_FAILED', null, 'CLIENT', null);
             Flight::response()->status(401);
             Flight::render('auth/client-login', [
                 'mail' => $mail,

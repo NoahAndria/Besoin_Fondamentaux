@@ -39,10 +39,12 @@ assert(request('GET', '/backoffice/reservations/1/annuler')[0] === 405);
 assert(request('POST', '/backoffice/reservations/1/annuler')[0] === 403);
 assert(request('POST', '/backoffice/reservations/1/annuler', ['csrf_token' => 'bad'])[0] === 403);
 assert($db->query('SELECT * FROM reservation WHERE id = 1')->fetch(PDO::FETCH_ASSOC) === $original);
+assert((int) $db->query('SELECT COUNT(*) FROM AuditLog')->fetchColumn() === 0);
 $form = ['csrf_token' => $_SESSION['csrf_token']];
 foreach ([1, 2] as $attempt) {
     $response = request('POST', '/backoffice/reservations/1/annuler', $form + ['statut' => 'envoye', 'id' => '2']);
     assert($response[0] === 303 && $response[1]['Location'] === '/backoffice/reservations');
+    assert((int) $db->query('SELECT COUNT(*) FROM AuditLog')->fetchColumn() === 0);
 }
 assert($db->query('SELECT * FROM reservation WHERE id = 1')->fetch(PDO::FETCH_ASSOC) === array_replace($original, ['statut' => 'annule']));
 assert($db->query('SELECT * FROM reservation WHERE id = 2')->fetch(PDO::FETCH_ASSOC) === $other);
@@ -51,6 +53,7 @@ assert((int) $departs->findById('1')['places_restantes'] === 13);
 assert((int) array_column($departs->findUpcoming(), null, 'id')[1]['places_restantes'] === 13);
 assert(request('POST', '/backoffice/reservations/999/annuler', $form)[0] === 404);
 assert(request('POST', '/backoffice/reservations/not-a-number/annuler', $form)[0] === 404);
+assert((int) $db->query('SELECT COUNT(*) FROM AuditLog')->fetchColumn() === 0);
 $body = request('GET', '/backoffice/reservations')[2];
 assert(strpos($body, 'Annulée') !== false && strpos($body, 'action="/backoffice/reservations/1/annuler"') === false);
 
@@ -68,6 +71,13 @@ assert(!$departs->reserve('1', 1, 13, $token));
 assert($departs->reserve('1', 1, 13, str_repeat('b', 32)));
 assert(request('POST', '/backoffice/reservations/' . $db->lastInsertId() . '/annuler', $form)[0] === 303);
 assert($vehicles->update('1', 'BUS-DEMO-01', 1, 2, 1, 1, 1));
+
+$db->exec("CREATE TEMP TRIGGER reject_audit BEFORE INSERT ON AuditLog BEGIN SELECT RAISE(ABORT, 'Audit unavailable'); END");
+$_SESSION = $adminSession;
+assert(request('POST', '/backoffice/reservations/3/annuler', ['csrf_token' => $_SESSION['csrf_token']])[0] === 303);
+assert($db->query('SELECT statut FROM reservation WHERE id = 3')->fetchColumn() === 'annule');
+assert((int) $db->query('SELECT COUNT(*) FROM AuditLog')->fetchColumn() === 0);
+$db->exec('DROP TRIGGER reject_audit');
 
 $db->exec("UPDATE client SET nom = '<script>alert(1)</script>' WHERE id = 1");
 $body = request('GET', '/backoffice/reservations')[2];

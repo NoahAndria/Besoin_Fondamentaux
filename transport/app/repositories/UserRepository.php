@@ -43,10 +43,21 @@ class UserRepository
         )->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function toggleActive(string $id): bool
+    public function toggleActive(string $id, int $actorId): bool
     {
-        $statement = $this->pdo->prepare('UPDATE users SET active = NOT active WHERE id = ?');
-        $statement->execute([$id]);
-        return $statement->rowCount() > 0;
+        $this->pdo->beginTransaction();
+        try {
+            $statement = $this->pdo->prepare('UPDATE users SET active = NOT active WHERE id = ?');
+            $statement->execute([$id]);
+            $changed = $statement->rowCount() > 0;
+            if ($changed) {
+                (new AuditLogRepository($this->pdo))->record('STATUS_CHANGED', $actorId, 'USER', (int) $id);
+            }
+            $this->pdo->commit();
+            return $changed;
+        } catch (\Throwable $error) {
+            $this->pdo->rollBack();
+            throw $error;
+        }
     }
 }

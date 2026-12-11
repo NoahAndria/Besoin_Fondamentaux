@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\repositories\AuditLogRepository;
 use app\repositories\UserRepository;
 use app\services\AuthService;
 use Flight;
@@ -27,6 +28,7 @@ class AuthController
         $email = Flight::request()->data->email;
         $password = Flight::request()->data->password;
         if (!is_string($email) || !is_string($password) || trim($email) === '' || $password === '') {
+            (new AuditLogRepository(Flight::db()))->record('LOGIN_BACKOFFICE_FAILED', null, 'USER', null);
             Flight::response()->status(401);
             Flight::render('auth/login', ['email' => '', 'error' => 'Invalid email or password.']);
             return;
@@ -36,11 +38,13 @@ class AuthController
         try {
             $user = $auth->authenticate($email, $password);
         } catch (\DomainException $error) {
+            (new AuditLogRepository(Flight::db()))->record('LOGIN_BACKOFFICE_FAILED', null, 'USER', null);
             Flight::response()->status(403);
             Flight::render('auth/login', ['email' => $email, 'error' => $error->getMessage()]);
             return;
         }
         if (!$user) {
+            (new AuditLogRepository(Flight::db()))->record('LOGIN_BACKOFFICE_FAILED', null, 'USER', null);
             Flight::response()->status(401);
             Flight::render('auth/login', ['email' => $email, 'error' => 'Invalid email or password.']);
             return;
