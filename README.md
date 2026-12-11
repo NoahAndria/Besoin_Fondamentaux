@@ -26,7 +26,7 @@ sqlite3 -bail sql/tasky.db < sql/schema.sql
 sqlite3 -bail sql/tasky.db < sql/seed.sql
 ```
 
-La structure des départs et réservations est intégrée dans `schema.sql` : aucun fichier de migration séparé n’est nécessaire pour une nouvelle base.
+`schema.sql` initialise une base neuve complète, avec le statut des réservations et les colonnes `deleted_at` des tâches, circuits et véhicules.
 
 Pour une base utilisant déjà `reservation.id_depart` mais sans colonne `statut`, sauvegardez-la puis ajoutez cette colonne une seule fois. Les réservations existantes prendront le statut `envoye`.
 
@@ -42,16 +42,27 @@ sqlite3 sql/tasky.db ".backup 'tasky-avant-suppressions.db'"
 sqlite3 -bail sql/tasky.db < sql/migrate-deleted-at.sql
 ```
 
+Si la base existante utilise encore le numéro de téléphone pour la connexion client, appliquez cette migration une fois depuis le dossier `transport`.
+
+```sh
+sqlite3 sql/tasky.db ".backup 'tasky-avant-connexion-mail.db'"
+sqlite3 -bail sql/tasky.db < sql/migrate-client-password-reset.sql
+```
+
+La migration renseigne les e-mails des comptes de démonstration. Pour un autre compte existant, un administrateur renseigne son adresse e-mail dans **Clients → Modifier** avant la prochaine connexion.
+
 ## Démarrer le serveur
 
 Depuis le dossier `transport`, exécutez la commande suivante.
 
 ```sh
-composer start
+php -S localhost:8080 -t public
 ```
 
-Ouvrez [la page d’accueil](http://localhost:8000/).
+Ouvrez [la page d’accueil](http://localhost:8080/).
 
-Pour tester le parcours client, utilisez le numéro `0300000001` et le mot de passe `test`. Le compte de démonstration du back-office utilise `admin@example.com` et `Admin123!`. [Connexion au back-office](http://localhost:8000/backoffice/login)
+Pour tester le parcours client, utilisez `client1@example.com` et le mot de passe `test`. Le compte de démonstration du back-office utilise `admin@example.com` et `Admin123!`. [Connexion au back-office](http://localhost:8080/backoffice/login)
+
+Pour tester **Mot de passe oublié**, soumettez l’e-mail de démonstration puis ouvrez le fichier local `inbox-simulation/client1examplecom.html` dans votre navigateur. PHP doit pouvoir écrire dans `inbox-simulation`. Si le serveur est accessible sur une adresse autre que `localhost`, définissez `TRANSPORT_BASE_URL` avant de le lancer.
 
 Pour arrêter le serveur, appuyez sur `Ctrl+C` dans le terminal.

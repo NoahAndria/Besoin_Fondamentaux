@@ -19,7 +19,7 @@ assert((int) $db->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table'
 
 $db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $db->exec(file_get_contents(__DIR__ . '/../sql/schema.sql'));
-foreach (['roles', 'users', 'tasks', 'task_details', 'client', 'marque', 'categorie', 'circuit', 'vehicule', 'circuit_vehicule', 'reservation'] as $table) {
+foreach (['roles', 'users', 'tasks', 'task_details', 'client', 'password_reset_token', 'marque', 'categorie', 'circuit', 'vehicule', 'circuit_vehicule', 'reservation'] as $table) {
     assert((int) $db->query('SELECT COUNT(*) FROM ' . $table)->fetchColumn() === 0);
 }
 $db->exec(file_get_contents(__DIR__ . '/../sql/seed.sql'));
@@ -66,6 +66,7 @@ function request(string $method, string $url, array $data = []): array
 
 require __DIR__ . '/clients.php';
 require __DIR__ . '/client-profile.php';
+require __DIR__ . '/password-reset.php';
 require __DIR__ . '/reservations.php';
 require __DIR__ . '/depart-filters.php';
 

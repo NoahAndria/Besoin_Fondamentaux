@@ -4,9 +4,11 @@
 
 Follow the [local startup guide](../README.md) to install dependencies, prepare the SQLite database and run the server.
 
-Client login uses `client.tel` and checks the password against `client.mdp_hash`.
-The demo telephone numbers are `0300000001`, `0300000002`, and `0300000003`,
-with the password `test`. Telephone numbers remain text to preserve leading zeros.
+Client login uses `client.mail` and checks the password against `client.mdp_hash`.
+The demo addresses are `client1@example.com`, `client2@example.com`, and
+`client3@example.com`, with the password `test`. Telephone numbers remain text to preserve leading zeros.
+Password reset messages are written as HTML in `inbox-simulation` outside the web root.
+Each link expires after 30 minutes and can be used once.
 The public landing page is at `/` and registration is at `/inscription`.
 Clients arrive at `/client/departs` after signing in or registering.
 The departures list supports category and circuit filters, text search on the
