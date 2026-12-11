@@ -47,7 +47,7 @@ sqlite3 -bail sql/tasky.db < sql/migrate-deleted-at.sql
 Depuis le dossier `transport`, exécutez la commande suivante.
 
 ```sh
-composer start
+php -S localhost:8080 -t public
 ```
 
 Ouvrez [la page d’accueil](http://localhost:8000/).
