@@ -124,6 +124,15 @@ CREATE TABLE reservation (
     statut TEXT NOT NULL DEFAULT 'envoye' CHECK (statut IN ('envoye', 'annule'))
 );
 
+CREATE TABLE IF NOT EXISTS AuditLog (
+    id INTEGER PRIMARY KEY,
+    action_code TEXT NOT NULL,
+    acteur_id INTEGER,
+    cible_type TEXT,
+    cible_id INTEGER,
+    date_action TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
 CREATE INDEX idx_depart_date ON circuit_vehicule (depart);
 CREATE INDEX idx_reservation_depart ON reservation (id_depart);
 CREATE INDEX idx_reservation_client ON reservation (id_reserveur);
