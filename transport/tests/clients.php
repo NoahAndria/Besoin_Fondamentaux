@@ -12,6 +12,7 @@ assert(strpos($body, 'action="/login"') !== false && strpos($body, 'value="test"
 assert(strpos($body, 'href="/backoffice/login"') !== false);
 assert(strpos($body, 'href="/mot-de-passe-oublie"') !== false);
 assert(request('POST', '/login', ['mail' => 'client1@example.com', 'password' => 'test'])[0] === 403);
+assert((int) $db->query('SELECT COUNT(*) FROM AuditLog')->fetchColumn() === 0);
 assert(request('POST', '/login', ['tel' => '0300000001', 'password' => 'test', 'csrf_token' => $_SESSION['csrf_token']])[0] === 422);
 
 foreach ([['client1@example.com', 'wrong'], ['unknown@example.com', 'test']] as [$mail, $password]) {
@@ -30,6 +31,16 @@ foreach ([['missing', 'test', 'mail'], ['Client Démo A', 'test', 'mail'], ["' O
 $body = request('POST', '/login', ['mail' => '<script>alert(1)</script>', 'password' => 'private-password', 'csrf_token' => $_SESSION['csrf_token']])[2];
 assert(strpos($body, '&lt;script&gt;alert(1)&lt;/script&gt;') !== false);
 assert(strpos($body, '<script>') === false && strpos($body, 'private-password') === false);
+$failedLogins = $db->query('SELECT * FROM AuditLog')->fetchAll(PDO::FETCH_ASSOC);
+assert(count($failedLogins) === 13);
+foreach ($failedLogins as $entry) {
+    assert($entry['action_code'] === 'LOGIN_USER_FAILED' && $entry['cible_type'] === 'CLIENT');
+    assert($entry['acteur_id'] === null && $entry['cible_id'] === null);
+    assert($entry['id'] > 0 && preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\z/', $entry['date_action']) === 1);
+}
+$db->exec(file_get_contents(__DIR__ . '/../sql/Audit-log.sql'));
+$db->exec(file_get_contents(__DIR__ . '/../sql/Audit-log.sql'));
+assert($db->query('SELECT * FROM AuditLog')->fetchAll(PDO::FETCH_ASSOC) === $failedLogins);
 
 foreach ($db->query('SELECT id, nom, tel, mail FROM client ORDER BY id')->fetchAll(PDO::FETCH_ASSOC) as $client) {
     $oldId = session_id();
@@ -64,6 +75,7 @@ request('POST', '/backoffice/login', ['email' => 'admin@example.com', 'password'
 assert(isset($_SESSION['user']) && !isset($_SESSION['client']));
 request('POST', '/logout', ['csrf_token' => $_SESSION['csrf_token']]);
 request('GET', '/login');
+assert($db->query('SELECT * FROM AuditLog')->fetchAll(PDO::FETCH_ASSOC) === $failedLogins);
 
 assert(request('GET', '/inscription')[0] === 200);
 $registration = ['name' => ' Jao Test ', 'tel' => '+261 39 99 999 99', 'mail' => 'Jao@example.com', 'password' => 'actual-password'];

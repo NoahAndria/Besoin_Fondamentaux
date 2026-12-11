@@ -19,7 +19,7 @@ assert((int) $db->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table'
 
 $db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $db->exec(file_get_contents(__DIR__ . '/../sql/schema.sql'));
-foreach (['roles', 'users', 'tasks', 'task_details', 'client', 'password_reset_token', 'marque', 'categorie', 'circuit', 'vehicule', 'circuit_vehicule', 'reservation'] as $table) {
+foreach (['roles', 'users', 'AuditLog', 'tasks', 'task_details', 'client', 'password_reset_token', 'marque', 'categorie', 'circuit', 'vehicule', 'circuit_vehicule', 'reservation'] as $table) {
     assert((int) $db->query('SELECT COUNT(*) FROM ' . $table)->fetchColumn() === 0);
 }
 $db->exec(file_get_contents(__DIR__ . '/../sql/seed.sql'));
@@ -85,6 +85,7 @@ assert($headers['X-Content-Type-Options'] === 'nosniff');
 assert(strpos($body, 'src="/js/login-validation.js"') !== false);
 assert(strpos($body, 'nonce="' . Flight::get('csp_nonce') . '"') !== false);
 assert(request('POST', '/backoffice/login', ['email' => 'admin@example.com', 'password' => 'Admin123!'])[0] === 403);
+$auditCount = (int) $db->query('SELECT COUNT(*) FROM AuditLog')->fetchColumn();
 
 foreach ([['admin@example.com', 'wrong'], ['missing@example.com', 'User123!'], ["' OR 1=1 --", 'Admin123!']] as [$email, $password]) {
     $response = request('POST', '/backoffice/login', ['email' => $email, 'password' => $password, 'csrf_token' => $_SESSION['csrf_token']]);
@@ -94,6 +95,13 @@ foreach ([['admin@example.com', 'wrong'], ['missing@example.com', 'User123!'], [
 assert(request('POST', '/backoffice/login', ['email' => ['bad'], 'password' => ['bad'], 'csrf_token' => $_SESSION['csrf_token']])[0] === 401);
 $response = request('POST', '/backoffice/login', ['email' => '<script>alert(1)</script>', 'password' => 'bad', 'csrf_token' => $_SESSION['csrf_token']]);
 assert($response[0] === 401 && strpos($response[2], '<script>alert(1)</script>') === false);
+$failedLogins = $db->query('SELECT * FROM AuditLog ORDER BY id DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);
+assert((int) $db->query('SELECT COUNT(*) FROM AuditLog')->fetchColumn() === $auditCount + 5);
+foreach ($failedLogins as $entry) {
+    assert($entry['action_code'] === 'LOGIN_BACKOFFICE_FAILED' && $entry['cible_type'] === 'USER');
+    assert($entry['acteur_id'] === null && $entry['cible_id'] === null);
+    assert($entry['id'] > 0 && preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\z/', $entry['date_action']) === 1);
+}
 
 foreach ($accounts as $account) {
     $role = $account['role'];
@@ -150,6 +158,7 @@ foreach ($accounts as $account) {
     assert(request('GET', '/tasks')[1]['Location'] === '/backoffice/login');
     assert(request('GET', '/tasks/1')[1]['Location'] === '/backoffice/login');
 }
+assert((int) $db->query('SELECT COUNT(*) FROM AuditLog')->fetchColumn() === $auditCount + 5);
 
 $regularUserId = $db->query("SELECT id FROM users WHERE email = 'user@example.com'")->fetchColumn();
 $_SESSION['user'] = ['id' => $regularUserId, 'email' => 'user@example.com', 'role' => 'USER'];
@@ -197,11 +206,15 @@ assert(strpos(request('GET', '/admin/users')[2], '>Activate</button>') !== false
 $_SESSION = $regularSession;
 assert(request('GET', '/tasks')[1]['Location'] === '/backoffice/login');
 assert(!isset($_SESSION['user']));
+$auditCount = (int) $db->query('SELECT COUNT(*) FROM AuditLog')->fetchColumn();
 $response = request('POST', '/backoffice/login', ['email' => 'user@example.com', 'password' => 'wrong', 'csrf_token' => $_SESSION['csrf_token']]);
 assert($response[0] === 401 && strpos($response[2], 'Compte inactif') === false);
 $response = request('POST', '/backoffice/login', ['email' => 'user@example.com', 'password' => 'User123!', 'csrf_token' => $_SESSION['csrf_token']]);
 assert($response[0] === 403 && strpos($response[2], 'Compte inactif, contactez votre admin.') !== false);
 assert(!isset($_SESSION['user']));
+assert((int) $db->query('SELECT COUNT(*) FROM AuditLog')->fetchColumn() === $auditCount + 2);
+assert($db->query('SELECT action_code, acteur_id, cible_type, cible_id FROM AuditLog ORDER BY id DESC LIMIT 1')->fetch(PDO::FETCH_NUM)
+    === ['LOGIN_BACKOFFICE_FAILED', null, 'USER', null]);
 
 $_SESSION = $adminSession;
 assert(request('POST', $toggleUrl, ['csrf_token' => $_SESSION['csrf_token']])[1]['Location'] === '/admin/users');
@@ -214,6 +227,7 @@ request('POST', '/logout', ['csrf_token' => $_SESSION['csrf_token']]);
 request('GET', '/backoffice/login');
 assert(request('POST', '/backoffice/login', ['email' => 'user@example.com', 'password' => 'User123!', 'csrf_token' => $_SESSION['csrf_token']])[1]['Location'] === '/user-page');
 
+require __DIR__ . '/audit-log.php';
 require __DIR__ . '/tasks.php';
 require __DIR__ . '/archives.php';
 require __DIR__ . '/circuits.php';
