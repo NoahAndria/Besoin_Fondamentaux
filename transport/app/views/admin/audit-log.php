@@ -48,6 +48,17 @@
                     </table>
                 </div>
             <?php endif; ?>
+            <?php if ($pages > 1): ?>
+                <nav class="pagination" aria-label="Pages du journal d’audit">
+                    <?php if ($page > 1): ?>
+                        <a href="<?= htmlspecialchars('/admin/journal?' . http_build_query($filters + ['page' => $page - 1]), ENT_QUOTES, 'UTF-8') ?>" rel="prev">Précédent</a>
+                    <?php endif; ?>
+                    <span>Page <?= $page ?> sur <?= $pages ?></span>
+                    <?php if ($page < $pages): ?>
+                        <a href="<?= htmlspecialchars('/admin/journal?' . http_build_query($filters + ['page' => $page + 1]), ENT_QUOTES, 'UTF-8') ?>" rel="next">Suivant</a>
+                    <?php endif; ?>
+                </nav>
+            <?php endif; ?>
         </main>
     </div>
 </body>

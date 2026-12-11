@@ -25,9 +25,9 @@ class AuditLogRepository
         )->fetchAll(PDO::FETCH_COLUMN);
     }
 
-    public function findAll(array $filters = []): array
+    public function findPage(array $filters, int $page): array
     {
-        $sql = 'SELECT id, action_code, acteur_id, cible_type, cible_id, date_action FROM AuditLog WHERE 1 = 1';
+        $sql = ' FROM AuditLog WHERE 1 = 1';
         $params = [];
         foreach (['action_code' => 'action_code = ?', 'date_debut' => 'date(date_action) >= ?', 'date_fin' => 'date(date_action) <= ?'] as $field => $condition) {
             if (($filters[$field] ?? '') !== '') {
@@ -35,8 +35,13 @@ class AuditLogRepository
                 $params[] = $filters[$field];
             }
         }
-        $statement = $this->pdo->prepare($sql . ' ORDER BY id DESC');
+        $statement = $this->pdo->prepare('SELECT COUNT(*)' . $sql);
         $statement->execute($params);
-        return $statement->fetchAll(PDO::FETCH_ASSOC);
+        $total = (int) $statement->fetchColumn();
+        $statement = $this->pdo->prepare(
+            'SELECT id, action_code, acteur_id, cible_type, cible_id, date_action' . $sql . ' ORDER BY id DESC LIMIT 10 OFFSET ?'
+        );
+        $statement->execute(array_merge($params, [($page - 1) * 10]));
+        return ['entries' => $statement->fetchAll(PDO::FETCH_ASSOC), 'total' => $total];
     }
 }

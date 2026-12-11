@@ -61,7 +61,7 @@ $auditLog = new app\repositories\AuditLogRepository($db);
 $auditLog->record('LOGIN_USER_FAILED', null, 'CLIENT', null);
 $auditLog->record('LOGIN_BACKOFFICE_FAILED', null, 'USER', null);
 $auditLog->record('<script>alert(1)</script>', null, '<b>untrusted</b>', null);
-$entries = $auditLog->findAll();
+$entries = $auditLog->findPage([], 1)['entries'];
 assert(array_column($entries, 'id') === [5, 4, 3, 2, 1]);
 [$status, $headers, $body] = request('GET', $auditUrl);
 assert($status === 200 && $headers['Cache-Control'] === 'no-store');
@@ -80,7 +80,7 @@ foreach ([1 => '2026-12-09T12:00:00.000Z', 2 => '2026-12-10T23:59:59.999Z',
     3 => '2026-12-10T00:00:00.000Z', 4 => '2026-12-11T00:00:00.000Z', 5 => '2026-12-12T12:00:00.000Z'] as $id => $date) {
     $statement->execute([$date, $id]);
 }
-$entries = array_column($auditLog->findAll(), null, 'id');
+$entries = array_column($auditLog->findPage([], 1)['entries'], null, 'id');
 foreach ([
     [[], [5, 4, 3, 2, 1]],
     [['action_code' => 'STATUS_CHANGED'], [2, 1]],
@@ -116,7 +116,53 @@ foreach (['action_code[]=STATUS_CHANGED', 'action_code=UNKNOWN', "action_code=' 
     'date_debut=2026-12-11&date_fin=2026-12-10'] as $query) {
     assert(request('GET', $auditUrl . '?' . $query)[0] === 400, $query);
 }
-assert(count($auditLog->findAll()) === 5);
+assert($auditLog->findPage([], 1)['total'] === 5);
+assert(strpos(request('GET', $auditUrl)[2], 'class="pagination"') === false);
+assert(request('GET', $auditUrl . '?page=2')[0] === 404);
+foreach (['0', '-1', 'abc', '1.5', '999999999999999999999999', ''] as $invalid) {
+    assert(request('GET', $auditUrl . '?page=' . $invalid)[0] === 400);
+}
+assert(request('GET', $auditUrl . '?page[]=1')[0] === 400);
+
+for ($index = 0; $index < 21; $index++) {
+    $auditLog->record('STATUS_CHANGED', (int) $_SESSION['user']['id'], 'USER', 100 + $index);
+}
+$db->exec("UPDATE AuditLog SET date_action = '2026-12-10T12:00:00.000Z' WHERE id > 5");
+foreach ([1 => range(26, 17), 2 => range(16, 7), 3 => range(6, 1)] as $page => $expected) {
+    $result = $auditLog->findPage([], $page);
+    assert($result['total'] === 26 && array_column($result['entries'], 'id') === $expected);
+    [$status, , $body] = request('GET', $auditUrl . '?page=' . $page);
+    assert($status === 200 && substr_count($body, '<tr>') === count($expected) + 1);
+    assert(strpos($body, 'Page ' . $page . ' sur 3') !== false);
+    assert((strpos($body, 'rel="prev"') !== false) === ($page > 1));
+    assert((strpos($body, 'rel="next"') !== false) === ($page < 3));
+}
+assert(request('GET', $auditUrl . '?page=4')[0] === 404);
+$query = ['action_code' => 'STATUS_CHANGED', 'date_debut' => '2026-12-10', 'date_fin' => '2026-12-10'];
+$url = $auditUrl . '?' . http_build_query($query);
+foreach ([1 => 10, 2 => 10, 3 => 2] as $page => $count) {
+    [$status, , $body] = request('GET', $url);
+    assert($status === 200 && substr_count($body, '<tr>') === $count + 1);
+    assert(strpos($body, 'Page ' . $page . ' sur 3') !== false);
+    if ($page < 3) {
+        assert(preg_match('~href="([^"]+)" rel="next"~', $body, $link) === 1);
+        $url = html_entity_decode($link[1], ENT_QUOTES, 'UTF-8');
+        parse_str(parse_url($url, PHP_URL_QUERY), $linkQuery);
+        assert($linkQuery === $query + ['page' => (string) ($page + 1)]);
+    }
+    if ($page > 1) {
+        assert(preg_match('~href="([^"]+)" rel="prev"~', $body, $link) === 1);
+        parse_str(parse_url(html_entity_decode($link[1], ENT_QUOTES, 'UTF-8'), PHP_URL_QUERY), $linkQuery);
+        assert($linkQuery === $query + ['page' => (string) ($page - 1)]);
+    }
+}
+$result = $auditLog->findPage($query, 3);
+assert($result['total'] === 22 && array_column($result['entries'], 'id') === [6, 2]);
+assert(request('GET', $auditUrl . '?action_code=LOGIN_USER_FAILED&page=2')[0] === 404);
+assert(request('GET', $auditUrl . '?date_fin=2020-01-01')[0] === 200);
+assert(request('GET', $auditUrl . '?date_fin=2020-01-01&page=2')[0] === 404);
+assert(preg_match('~<form method="get" action="/admin/journal"[^>]*>(.*?)</form>~s', $body, $formHtml) === 1);
+assert(strpos($formHtml[1], 'name="page"') === false);
 
 $db = $auditSavedDb;
 $_SESSION = $auditSavedSession;

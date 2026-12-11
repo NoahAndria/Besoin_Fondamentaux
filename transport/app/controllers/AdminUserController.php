@@ -46,6 +46,13 @@ class AdminUserController
         if (!self::requireAdmin()) {
             return;
         }
+        $page = filter_var(Flight::request()->query->page ?? '1', FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => intdiv(PHP_INT_MAX, 10)],
+        ]);
+        if ($page === false) {
+            Flight::halt(400, 'Numéro de page invalide.');
+            return;
+        }
         $auditLog = new AuditLogRepository(Flight::db());
         $actions = $auditLog->actionCodes();
         $filters = ['action_code' => '', 'date_debut' => '', 'date_fin' => ''];
@@ -73,8 +80,15 @@ class AdminUserController
             Flight::halt(400, 'La date de début doit précéder ou être égale à la date de fin.');
             return;
         }
+        $result = $auditLog->findPage($filters, $page);
+        $pages = max(1, (int) ceil($result['total'] / 10));
+        if ($page > $pages) {
+            Flight::halt(404, 'Page introuvable.');
+            return;
+        }
         Flight::render('admin/audit-log', [
-            'entries' => $auditLog->findAll($filters), 'filters' => $filters, 'actions' => $actions,
+            'entries' => $result['entries'], 'filters' => $filters, 'actions' => $actions,
+            'page' => $page, 'pages' => $pages,
         ]);
     }
 
