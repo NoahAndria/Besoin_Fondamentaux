@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Flightphp-Avancement-20261208.md",
+                "file": "Avancement_binome_niveau3_partie1.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Flightphp-Avancement-20261208"
+              "title": "Avancement_binome_niveau3_partie1"
             }
           },
           {
@@ -27,16 +27,15 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Flightphp-Avancement-20261208.md",
+                "file": "Flightphp-Avancement-20260712.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Flightphp-Avancement-20261208"
+              "title": "Flightphp-Avancement-20260712"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -203,20 +202,22 @@
       "bases:Create new base": false
     }
   },
-  "active": "6f2af91dfcd78948",
+  "active": "4ca89b4c78a15d7f",
   "lastOpenFiles": [
-    "Prompt.md",
-    "transport/tests/archives.php",
-    "transport/tests/client-profile.php",
-    "transport/app/views/archives/delete.php",
-    "transport/app/views/archives/index.php",
-    "transport/app/views/archives",
-    "transport/app/controllers/ArchiveController.php",
-    "transport/app/repositories/ArchiveRepository.php",
-    "transport/sql/migrate-deleted-at.sql",
-    "transport/app/views/client/password.php",
-    "transport/app/views/client/profile.php",
     "Flightphp-Avancement-20261208.md",
+    "Flightphp-Avancement-20260712.md",
+    "Avancement_binome_niveau3_partie1.md",
+    "transport/tests/depart-filters.php",
+    "transport/tests/dashboard.php",
+    "transport/tests/client-profile.php",
+    "transport/tests/archives.php",
+    "transport/sql/migrate-deleted-at.sql",
+    "transport/app/views/partials/client-field-errors.php",
+    "transport/app/views/client/profile.php",
+    "transport/app/views/client/password.php",
+    "transport/app/views/archives/index.php",
+    "transport/app/views/archives/delete.php",
+    "Prompt.md",
     "reste-a-faire.md",
     "transport/public/images/taxi-brousse-madagascar.webp",
     "TODO.md",
@@ -246,7 +247,6 @@
     "tasky/vendor/tracy/tracy/license.md",
     "tasky/vendor/nette/utils/readme.md",
     "tasky/vendor/nette/php-generator/readme.md",
-    "tasky/vendor/nette/utils/license.md",
     "tasky/vendor/flightphp/tracy-extensions/flight-tracy-bar.png",
     "tasky/vendor/flightphp/tracy-extensions/flight-var-data.png",
     "tasky/vendor/flightphp/tracy-extensions/flight-request.png"
