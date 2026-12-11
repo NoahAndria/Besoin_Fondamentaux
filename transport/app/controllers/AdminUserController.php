@@ -30,7 +30,7 @@ class AdminUserController
             Flight::halt(403, 'You cannot deactivate your own account.');
             return;
         }
-
+    
         $users = new UserRepository(Flight::db());
         if (!$users->toggleActive($id)) {
             Flight::halt(404, 'User not found.');

@@ -7,32 +7,34 @@ assert(strpos($body, 'href="/login">Réserver mon trajet') !== false && strpos($
 [$status, $headers, $body] = request('GET', '/login');
 assert($status === 200 && strpos($body, '<h1>Connexion client</h1>') !== false);
 assert($headers['Cache-Control'] === 'no-store');
-assert(strpos($body, 'name="tel" type="tel"') !== false);
+assert(strpos($body, 'name="mail" type="email"') !== false && strpos($body, 'name="tel"') === false);
 assert(strpos($body, 'action="/login"') !== false && strpos($body, 'value="test"') === false);
 assert(strpos($body, 'href="/backoffice/login"') !== false);
-assert(request('POST', '/login', ['tel' => '0300000001', 'password' => 'test'])[0] === 403);
+assert(strpos($body, 'href="/mot-de-passe-oublie"') !== false);
+assert(request('POST', '/login', ['mail' => 'client1@example.com', 'password' => 'test'])[0] === 403);
+assert(request('POST', '/login', ['tel' => '0300000001', 'password' => 'test', 'csrf_token' => $_SESSION['csrf_token']])[0] === 422);
 
-foreach ([['0300000001', 'wrong'], ['0345555555', 'test']] as [$tel, $password]) {
-    $response = request('POST', '/login', ['tel' => $tel, 'password' => $password, 'csrf_token' => $_SESSION['csrf_token']]);
+foreach ([['client1@example.com', 'wrong'], ['unknown@example.com', 'test']] as [$mail, $password]) {
+    $response = request('POST', '/login', ['mail' => $mail, 'password' => $password, 'csrf_token' => $_SESSION['csrf_token']]);
     assert($response[0] === 401 && strpos($response[2], 'id="password-error"') !== false);
-    assert(strpos($response[2], 'Numéro de téléphone ou mot de passe incorrect.') !== false);
+    assert(strpos($response[2], 'Adresse e-mail ou mot de passe incorrect.') !== false);
     assert(!isset($_SESSION['client']) && !isset($_SESSION['user']));
 }
-foreach ([['missing', 'test', 'tel'], ['Client Démo A', 'test', 'tel'], ["' OR 1=1 --", 'test', 'tel'],
-    [['bad'], 'test', 'tel'], ['0300000001', ['bad'], 'password'], [null, 'test', 'tel'],
-    ['0300000001', null, 'password'], ['   ', 'test', 'tel'], ['0300000001', '', 'password']] as [$tel, $password, $field]) {
-    $response = request('POST', '/login', ['tel' => $tel, 'password' => $password, 'csrf_token' => $_SESSION['csrf_token']]);
+foreach ([['missing', 'test', 'mail'], ['Client Démo A', 'test', 'mail'], ["' OR 1=1 --", 'test', 'mail'],
+    [['bad'], 'test', 'mail'], ['client1@example.com', ['bad'], 'password'], [null, 'test', 'mail'],
+    ['client1@example.com', null, 'password'], ['   ', 'test', 'mail'], ['client1@example.com', '', 'password']] as [$mail, $password, $field]) {
+    $response = request('POST', '/login', ['mail' => $mail, 'password' => $password, 'csrf_token' => $_SESSION['csrf_token']]);
     assert($response[0] === 422 && strpos($response[2], 'id="' . $field . '-error"') !== false);
     assert(!isset($_SESSION['client']) && !isset($_SESSION['user']));
 }
-$body = request('POST', '/login', ['tel' => '<script>alert(1)</script>', 'password' => 'private-password', 'csrf_token' => $_SESSION['csrf_token']])[2];
+$body = request('POST', '/login', ['mail' => '<script>alert(1)</script>', 'password' => 'private-password', 'csrf_token' => $_SESSION['csrf_token']])[2];
 assert(strpos($body, '&lt;script&gt;alert(1)&lt;/script&gt;') !== false);
 assert(strpos($body, '<script>') === false && strpos($body, 'private-password') === false);
 
-foreach ($db->query('SELECT id, nom, tel FROM client ORDER BY id')->fetchAll(PDO::FETCH_ASSOC) as $client) {
+foreach ($db->query('SELECT id, nom, tel, mail FROM client ORDER BY id')->fetchAll(PDO::FETCH_ASSOC) as $client) {
     $oldId = session_id();
     $oldToken = $_SESSION['csrf_token'];
-    $response = request('POST', '/login', ['tel' => ' ' . $client['tel'] . ' ', 'password' => 'test', 'csrf_token' => $oldToken]);
+    $response = request('POST', '/login', ['mail' => ' ' . strtoupper($client['mail']) . ' ', 'password' => 'test', 'csrf_token' => $oldToken]);
     assert($response[0] === 303 && $response[1]['Location'] === '/client/departs');
     assert(session_id() !== $oldId && $_SESSION['csrf_token'] !== $oldToken);
     assert($_SESSION['client'] === $client && !isset($_SESSION['user']));
@@ -56,7 +58,7 @@ foreach ($db->query('SELECT id, nom, tel FROM client ORDER BY id')->fetchAll(PDO
 
 request('POST', '/backoffice/login', ['email' => 'admin@example.com', 'password' => 'Admin123!', 'csrf_token' => $_SESSION['csrf_token']]);
 assert(isset($_SESSION['user']));
-request('POST', '/login', ['tel' => '0300000001', 'password' => 'test', 'csrf_token' => $_SESSION['csrf_token']]);
+request('POST', '/login', ['mail' => 'client1@example.com', 'password' => 'test', 'csrf_token' => $_SESSION['csrf_token']]);
 assert(isset($_SESSION['client']) && !isset($_SESSION['user']));
 request('POST', '/backoffice/login', ['email' => 'admin@example.com', 'password' => 'Admin123!', 'csrf_token' => $_SESSION['csrf_token']]);
 assert(isset($_SESSION['user']) && !isset($_SESSION['client']));
@@ -64,23 +66,25 @@ request('POST', '/logout', ['csrf_token' => $_SESSION['csrf_token']]);
 request('GET', '/login');
 
 assert(request('GET', '/inscription')[0] === 200);
-$registration = ['name' => ' Jao Test ', 'tel' => '+261 39 99 999 99', 'password' => 'actual-password'];
+$registration = ['name' => ' Jao Test ', 'tel' => '+261 39 99 999 99', 'mail' => 'Jao@example.com', 'password' => 'actual-password'];
 assert(request('POST', '/inscription', $registration)[0] === 403);
 $registration['csrf_token'] = $_SESSION['csrf_token'];
-[$status, , $body] = request('POST', '/inscription', array_replace($registration, ['name' => '', 'tel' => 'bad', 'password' => 'short']));
-assert($status === 422 && strpos($body, 'id="name-error"') !== false && strpos($body, 'id="tel-error"') !== false && strpos($body, 'id="password-error"') !== false);
+[$status, , $body] = request('POST', '/inscription', array_replace($registration, ['name' => '', 'tel' => 'bad', 'mail' => 'bad', 'password' => 'short']));
+assert($status === 422 && strpos($body, 'id="name-error"') !== false && strpos($body, 'id="tel-error"') !== false && strpos($body, 'id="mail-error"') !== false && strpos($body, 'id="password-error"') !== false);
 assert(request('POST', '/inscription', array_replace($registration, ['password' => 'short']))[0] === 422);
 assert(request('POST', '/inscription', array_replace($registration, ['tel' => 'bad']))[0] === 422);
 $response = request('POST', '/inscription', $registration);
 assert($response[0] === 303 && $response[1]['Location'] === '/client/departs');
 assert($_SESSION['client']['nom'] === 'Jao Test' && $_SESSION['client']['tel'] === '0399999999');
+assert($_SESSION['client']['mail'] === 'jao@example.com');
 $passwordHash = $db->query("SELECT mdp_hash FROM client WHERE tel = '0399999999'")->fetchColumn();
 assert(password_verify('actual-password', $passwordHash) && !isset($_SESSION['client']['mdp_hash']));
 request('POST', '/client/logout', ['csrf_token' => $_SESSION['csrf_token']]);
 request('GET', '/inscription');
 $registration['csrf_token'] = $_SESSION['csrf_token'];
-assert(request('POST', '/inscription', $registration)[0] === 422);
-assert(request('POST', '/login', ['tel' => '+261 39 99 999 99', 'password' => 'actual-password', 'csrf_token' => $_SESSION['csrf_token']])[0] === 303);
+[$status, , $body] = request('POST', '/inscription', $registration);
+assert($status === 422 && strpos($body, 'id="mail-error"') !== false && strpos($body, 'id="tel-error"') !== false);
+assert(request('POST', '/login', ['mail' => 'jao@example.com', 'password' => 'actual-password', 'csrf_token' => $_SESSION['csrf_token']])[0] === 303);
 $db->exec("DELETE FROM client WHERE tel = '0399999999'");
 assert(request('GET', '/client/departs')[1]['Location'] === '/login');
 assert(!isset($_SESSION['client']));

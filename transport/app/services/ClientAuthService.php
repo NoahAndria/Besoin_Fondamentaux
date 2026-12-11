@@ -13,13 +13,9 @@ class ClientAuthService
         $this->clients = $clients;
     }
 
-    public function authenticate(string $tel, string $password): ?array
+    public function authenticate(string $mail, string $password): ?array
     {
-        $tel = trim($tel);
-        $client = $this->clients->findByTel($tel);
-        if (!$client && ($normalized = self::normalizeTel($tel)) !== null && $normalized !== $tel) {
-            $client = $this->clients->findByTel($normalized);
-        }
+        $client = $this->clients->findByMail(trim($mail));
         if (!$client || !password_verify($password, $client['mdp_hash'])) {
             return null;
         }

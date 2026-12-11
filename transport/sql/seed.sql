@@ -84,10 +84,10 @@ SELECT (SELECT MAX(id) FROM tasks), 'Subtask ' || n FROM numbers ORDER BY n;
 -- SERVICE BUS DEMO DATA
 
 -- Mot de passe de démonstration commun : test
-INSERT INTO client (id, nom, tel, mdp_hash) VALUES
-    (1, 'Client Démo A', '0300000001', '$2y$12$hX6sSo5TScTrYMoz11Ye3uVmldtCdp35nbinJiGFXw7ChJAURIYeq'),
-    (2, 'Client Démo B', '0300000002', '$2y$12$ky95Ss9MleyIjJk/3fxIVupy9NXv14Bj88fWQyiYymsaFwIicEdAm'),
-    (3, 'Client Démo C', '0300000003', '$2y$12$V0MZCul5E/UvYTyJQnrQNO2h8DbhHa861KhHLr57AiSUQAHl1Y.mS');
+INSERT INTO client (id, nom, tel, mdp_hash, mail) VALUES
+    (1, 'Client Démo A', '0300000001', '$2y$12$hX6sSo5TScTrYMoz11Ye3uVmldtCdp35nbinJiGFXw7ChJAURIYeq', 'client1@example.com'),
+    (2, 'Client Démo B', '0300000002', '$2y$12$ky95Ss9MleyIjJk/3fxIVupy9NXv14Bj88fWQyiYymsaFwIicEdAm', 'client2@example.com'),
+    (3, 'Client Démo C', '0300000003', '$2y$12$V0MZCul5E/UvYTyJQnrQNO2h8DbhHa861KhHLr57AiSUQAHl1Y.mS', 'client3@example.com');
 
 INSERT INTO marque (id, libelle) VALUES
     (1, 'Mercedes-Benz'),

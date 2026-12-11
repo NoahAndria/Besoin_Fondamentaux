@@ -15,37 +15,46 @@ class ClientRepository
 
     public function findByTel(string $tel): ?array
     {
-        $statement = $this->pdo->prepare('SELECT id, nom, tel, mdp_hash FROM client WHERE tel = ?');
+        $statement = $this->pdo->prepare('SELECT id FROM client WHERE tel = ?');
         $statement->execute([$tel]);
+        return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function findByMail(string $mail): ?array
+    {
+        $statement = $this->pdo->prepare('SELECT id, nom, tel, mail, mdp_hash FROM client WHERE mail = ?');
+        $statement->execute([$mail]);
         return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
     public function findById(string $id): ?array
     {
-        $statement = $this->pdo->prepare('SELECT id, nom, tel FROM client WHERE id = ?');
+        $statement = $this->pdo->prepare('SELECT id, nom, tel, mail FROM client WHERE id = ?');
         $statement->execute([$id]);
         return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
-    public function create(string $name, string $tel, string $passwordHash): ?array
+    public function create(string $name, string $tel, string $passwordHash, string $mail): ?array
     {
         $statement = $this->pdo->prepare('
-            INSERT INTO client (nom, tel, mdp_hash) VALUES (?, ?, ?)
-            ON CONFLICT (tel) DO NOTHING
+            INSERT INTO client (nom, tel, mdp_hash, mail) VALUES (?, ?, ?, ?)
+            ON CONFLICT DO NOTHING
         ');
-        $statement->execute([$name, $tel, $passwordHash]);
+        $statement->execute([$name, $tel, $passwordHash, $mail]);
         return $statement->rowCount() === 1 ? $this->findById($this->pdo->lastInsertId()) : null;
     }
     
     public function findAll(): array
     {
-        return $this->pdo->query('SELECT id, nom, tel FROM client ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        return $this->pdo->query('SELECT id, nom, tel, mail FROM client ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function update(string $id, string $name, string $tel): bool
+    public function update(string $id, string $name, string $tel, ?string $mail = null): bool
     {
-        $statement = $this->pdo->prepare('UPDATE client SET nom = ?, tel = ? WHERE id = ?');
-        $statement->execute([$name, $tel, $id]);
+        $statement = $this->pdo->prepare('UPDATE client
+            SET nom = :nom, tel = :tel, mail = COALESCE(mail, :mail)
+            WHERE id = :id AND (:mail IS NULL OR mail IS NULL)');
+        $statement->execute(['nom' => $name, 'tel' => $tel, 'mail' => $mail, 'id' => $id]);
         return $statement->rowCount() > 0;
     }
 

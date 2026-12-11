@@ -1,3 +1,5 @@
+-- Schéma complet pour une nouvelle base SQLite.
+-- Les colonnes deleted_at stockent la date de suppression en UTC et valent NULL pour les lignes actives.
 PRAGMA foreign_keys = ON;
 
 BEGIN TRANSACTION;
@@ -44,8 +46,21 @@ CREATE TABLE client (
     id INTEGER PRIMARY KEY,
     nom TEXT NOT NULL,
     tel TEXT NOT NULL UNIQUE,
-    mdp_hash TEXT NOT NULL
+    mdp_hash TEXT NOT NULL,
+    mail TEXT COLLATE NOCASE DEFAULT NULL
 );
+
+CREATE UNIQUE INDEX idx_client_mail ON client (mail);
+
+CREATE TABLE password_reset_token (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES client(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at TEXT DEFAULT NULL
+);
+
+CREATE INDEX idx_password_reset_token_user ON password_reset_token (user_id);
 
 CREATE TABLE marque (
     id INTEGER PRIMARY KEY,
@@ -94,10 +109,10 @@ CREATE TABLE reservation (
     id_depart INTEGER NOT NULL REFERENCES circuit_vehicule(id),
     nombre_places INTEGER NOT NULL DEFAULT 1 CHECK (typeof(nombre_places) = 'integer' AND nombre_places > 0),
     confirmation_token TEXT UNIQUE,
-    statut TEXT NOT NULL DEFAULT 'envoye' CHECK (statut IN ('envoye', 'annule')),
     -- Date et heure de la réservation en heure locale de Madagascar.
     dateReservation TEXT NOT NULL
-        CHECK (datetime(dateReservation, '+0 seconds') IS dateReservation)
+        CHECK (datetime(dateReservation, '+0 seconds') IS dateReservation),
+    statut TEXT NOT NULL DEFAULT 'envoye' CHECK (statut IN ('envoye', 'annule'))
 );
 
 CREATE INDEX idx_depart_date ON circuit_vehicule (depart);

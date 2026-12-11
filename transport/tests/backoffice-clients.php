@@ -51,7 +51,7 @@ foreach ([1, 2] as $attempt) {
         'mdp_hash' => 'must-not-replace-hash', 'id' => '2', 'csrf_token' => $_SESSION['csrf_token']]);
     assert($response[0] === 303 && $response[1]['Location'] === '/backoffice/clients');
 }
-assert($clients->findById('1') === ['id' => 1, 'nom' => $edited['nom'], 'tel' => $edited['tel']]);
+assert($clients->findById('1') === array_replace($original, $edited));
 assert($clients->findById('2') === $secondClient && count($clients->findAll()) === 3);
 assert($db->query('SELECT mdp_hash FROM client WHERE id = 1')->fetchColumn() === $hash);
 assert($db->query('SELECT * FROM reservation WHERE id_reserveur = 1')->fetchAll(PDO::FETCH_ASSOC) === $reservations);
@@ -67,14 +67,23 @@ assert(strpos($body, 'Aucun client pour le moment.') !== false && strpos($body, 
 
 request('POST', '/logout', ['csrf_token' => $_SESSION['csrf_token']]);
 request('GET', '/login');
-assert(request('POST', '/login', ['tel' => $original['tel'], 'password' => 'test', 'csrf_token' => $_SESSION['csrf_token']])[0] === 401);
-assert(request('POST', '/login', ['tel' => $edited['tel'], 'password' => 'test', 'csrf_token' => $_SESSION['csrf_token']])[0] === 303);
+assert(request('POST', '/login', ['mail' => $original['mail'], 'password' => 'test', 'csrf_token' => $_SESSION['csrf_token']])[0] === 303);
 assert($_SESSION['client'] === $clients->findById('1'));
 assert(request('GET', '/')[1]['Location'] === '/client/departs');
 assert($_SESSION['client']['tel'] === $edited['tel'] && $_SESSION['client']['nom'] === $edited['nom']);
 $_SESSION = $savedSession;
 $formatted = '+261 34 12 345 67';
 assert(request('POST', '/backoffice/clients/1/edit', array_replace($valid, ['tel' => $formatted]) + ['csrf_token' => $_SESSION['csrf_token']])[0] === 303);
-assert((new app\services\ClientAuthService($clients))->authenticate($formatted, 'test')['id'] === 1);
+assert((new app\services\ClientAuthService($clients))->authenticate($original['mail'], 'test')['tel'] === $formatted);
+$db->exec("INSERT INTO client (nom, tel, mdp_hash) VALUES ('Client antérieur', '0340001090', 'hash')");
+$legacy = (string) $db->lastInsertId();
+$legacyForm = ['nom' => 'Client antérieur', 'tel' => '0340001090', 'mail' => 'ancien@example.com'];
+assert(request('POST', '/backoffice/clients/' . $legacy . '/edit', $legacyForm + ['csrf_token' => $_SESSION['csrf_token']])[0] === 303);
+assert($clients->findById($legacy)['mail'] === null);
+$_SESSION = $adminSession;
+assert(request('POST', '/backoffice/clients/' . $legacy . '/edit', $legacyForm + ['csrf_token' => $_SESSION['csrf_token']])[0] === 303);
+assert($clients->findById($legacy)['mail'] === 'ancien@example.com');
+$db->prepare('DELETE FROM client WHERE id = ?')->execute([$legacy]);
+$_SESSION = $savedSession;
 assert($db->query('PRAGMA foreign_key_check')->fetchAll() === []);
 echo "Backoffice client listing, editing, validation and login tests passed.\n";
