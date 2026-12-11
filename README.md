@@ -26,7 +26,7 @@ sqlite3 -bail sql/tasky.db < sql/schema.sql
 sqlite3 -bail sql/tasky.db < sql/seed.sql
 ```
 
-La structure des départs et réservations est intégrée dans `schema.sql` : aucun fichier de migration séparé n’est nécessaire pour une nouvelle base.
+`schema.sql` initialise une base neuve complète, avec le statut des réservations et les colonnes `deleted_at` des tâches, circuits et véhicules.
 
 Pour une base utilisant déjà `reservation.id_depart` mais sans colonne `statut`, sauvegardez-la puis ajoutez cette colonne une seule fois. Les réservations existantes prendront le statut `envoye`.
 

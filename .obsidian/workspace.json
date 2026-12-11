@@ -97,7 +97,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "b18c384ab0db426b",
@@ -202,8 +203,9 @@
       "bases:Create new base": false
     }
   },
-  "active": "11e2cbbf03000164",
+  "active": "4ca89b4c78a15d7f",
   "lastOpenFiles": [
+    "Prompt.md",
     "Avancement_binome_niveau3_partie1.md",
     "Flightphp-Avancement-20261208.md",
     "Flightphp-Avancement-20260712.md",
@@ -217,7 +219,6 @@
     "transport/app/views/client/password.php",
     "transport/app/views/archives/index.php",
     "transport/app/views/archives/delete.php",
-    "Prompt.md",
     "reste-a-faire.md",
     "transport/public/images/taxi-brousse-madagascar.webp",
     "TODO.md",

@@ -1,3 +1,5 @@
+-- Schéma complet pour une nouvelle base SQLite.
+-- Les colonnes deleted_at stockent la date de suppression en UTC et valent NULL pour les lignes actives.
 PRAGMA foreign_keys = ON;
 
 BEGIN TRANSACTION;
@@ -94,10 +96,10 @@ CREATE TABLE reservation (
     id_depart INTEGER NOT NULL REFERENCES circuit_vehicule(id),
     nombre_places INTEGER NOT NULL DEFAULT 1 CHECK (typeof(nombre_places) = 'integer' AND nombre_places > 0),
     confirmation_token TEXT UNIQUE,
-    statut TEXT NOT NULL DEFAULT 'envoye' CHECK (statut IN ('envoye', 'annule')),
     -- Date et heure de la réservation en heure locale de Madagascar.
     dateReservation TEXT NOT NULL
-        CHECK (datetime(dateReservation, '+0 seconds') IS dateReservation)
+        CHECK (datetime(dateReservation, '+0 seconds') IS dateReservation),
+    statut TEXT NOT NULL DEFAULT 'envoye' CHECK (statut IN ('envoye', 'annule'))
 );
 
 CREATE INDEX idx_depart_date ON circuit_vehicule (depart);
