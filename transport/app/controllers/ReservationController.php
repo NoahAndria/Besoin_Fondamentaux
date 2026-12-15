@@ -2,7 +2,7 @@
 
 namespace app\controllers;
 
-use app\repositories\DepartRepository;
+use app\models\Reservation;
 use Flight;
 
 class ReservationController
@@ -12,8 +12,7 @@ class ReservationController
         if (!self::authorize()) {
             return;
         }
-        $departs = new DepartRepository(Flight::db());
-        Flight::render('reservations/index', ['reservations' => $departs->findAllReservations()]);
+        Flight::render('reservations/index', ['reservations' => Reservation::findAllReservations()]);
     }
 
     public static function cancel(string $id): void
@@ -25,8 +24,7 @@ class ReservationController
             Flight::halt(403, 'Jeton de formulaire invalide. Rechargez la page.');
             return;
         }
-        $departs = new DepartRepository(Flight::db());
-        if (!$departs->cancelReservation($id)) {
+        if (!Reservation::cancelReservation($id)) {
             Flight::halt(404, 'Réservation introuvable.');
             return;
         }

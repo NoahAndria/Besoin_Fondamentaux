@@ -2,8 +2,8 @@
 
 namespace app\controllers;
 
-use app\repositories\AuditLogRepository;
-use app\repositories\UserRepository;
+use app\models\AuditLog;
+use app\models\User;
 use Flight;
 
 class AdminUserController
@@ -13,9 +13,8 @@ class AdminUserController
         if (!self::requireAdmin()) {
             return;
         }
-        $users = new UserRepository(Flight::db());
         Flight::response()->header('Cache-Control', 'no-store');
-        Flight::render('admin/users', ['users' => $users->findAll()]);
+        Flight::render('admin/users', ['users' => User::findAll()]);
     }
 
     public static function toggleActive(string $id): void
@@ -32,8 +31,7 @@ class AdminUserController
             return;
         }
     
-        $users = new UserRepository(Flight::db());
-        if (!$users->toggleActive($id, $_SESSION['user']['id'])) {
+        if (!User::toggleActive($id, $_SESSION['user']['id'])) {
             Flight::halt(404, 'User not found.');
             return;
         }
@@ -53,8 +51,7 @@ class AdminUserController
             Flight::halt(400, 'Numéro de page invalide.');
             return;
         }
-        $auditLog = new AuditLogRepository(Flight::db());
-        $actions = $auditLog->actionCodes();
+        $actions = AuditLog::actionCodes();
         $filters = ['action_code' => '', 'date_debut' => '', 'date_fin' => ''];
         foreach ($filters as $field => $default) {
             $value = Flight::request()->query[$field] ?? $default;
@@ -80,7 +77,7 @@ class AdminUserController
             Flight::halt(400, 'La date de début doit précéder ou être égale à la date de fin.');
             return;
         }
-        $result = $auditLog->findPage($filters, $page);
+        $result = AuditLog::findPage($filters, $page);
         $pages = max(1, (int) ceil($result['total'] / 10));
         if ($page > $pages) {
             Flight::halt(404, 'Page introuvable.');

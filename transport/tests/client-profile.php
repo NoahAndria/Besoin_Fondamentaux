@@ -6,8 +6,7 @@ foreach ([$profileUrl, $passwordUrl] as $url) {
     assert(request('GET', $url)[1]['Location'] === '/login');
     assert(request('POST', $url)[1]['Location'] === '/login');
 }
-$clients = new app\repositories\ClientRepository($db);
-$profile = $clients->create('Rasoa', '0340001098', password_hash('ancien-secret', PASSWORD_DEFAULT), 'rasoa@example.com');
+$profile = app\models\Client::create('Rasoa', '0340001098', password_hash('ancien-secret', PASSWORD_DEFAULT), 'rasoa@example.com');
 $_SESSION['client'] = $profile;
 [$status, $headers, $body] = request('GET', $profileUrl);
 assert($status === 200 && $headers['Cache-Control'] === 'no-store');
@@ -22,13 +21,13 @@ assert($status === 422 && strpos($body, 'id="nom-error"') !== false && strpos($b
 [$status, , $body] = request('POST', $profileUrl, array_replace($profileForm, ['tel' => '0300000001']));
 assert($status === 422 && strpos($body, 'id="tel-error"') !== false);
 assert(strpos($body, 'value="Rasoa R."') !== false);
-assert($clients->findById((string) $profile['id']) === $profile);
+assert(app\models\Client::findById((string) $profile['id']) === $profile);
 assert(request('POST', $profileUrl, $profileForm)[1]['Location'] === $profileUrl);
-assert($clients->findById((string) $profile['id'])['tel'] === '0340001099');
-assert($clients->findById('1')['tel'] === '0300000001');
+assert(app\models\Client::findById((string) $profile['id'])['tel'] === '0340001099');
+assert(app\models\Client::findById('1')['tel'] === '0300000001');
 assert(strpos(request('GET', $profileUrl)[2], 'Votre profil a été mis à jour.') !== false);
 
-$oldHash = $clients->findPasswordHash((string) $profile['id']);
+$oldHash = app\models\Client::findPasswordHash((string) $profile['id']);
 $passwordForm = ['current_password' => 'ancien-secret', 'new_password' => 'nouveau-secret', 'confirm_password' => 'nouveau-secret'];
 assert(request('POST', $passwordUrl, $passwordForm)[0] === 403);
 $passwordForm['csrf_token'] = $_SESSION['csrf_token'];
@@ -38,7 +37,7 @@ $passwordForm['csrf_token'] = $_SESSION['csrf_token'];
 assert($status === 422 && strpos($body, 'id="current_password-error"') !== false);
 assert(strpos($body, 'id="new_password-error"') !== false && strpos($body, 'id="confirm_password-error"') !== false);
 assert(strpos($body, 'secret-incorrect') === false);
-assert($clients->findPasswordHash((string) $profile['id']) === $oldHash);
+assert(app\models\Client::findPasswordHash((string) $profile['id']) === $oldHash);
 assert(request('POST', $passwordUrl, $passwordForm)[1]['Location'] === $profileUrl);
 assert($_SESSION['csrf_token'] !== $passwordForm['csrf_token']);
 assert(strpos(request('GET', $profileUrl)[2], 'Votre mot de passe a été mis à jour.') !== false);

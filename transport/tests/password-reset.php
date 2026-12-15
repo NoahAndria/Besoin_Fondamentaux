@@ -3,8 +3,7 @@
 $requestUrl = '/mot-de-passe-oublie';
 $resetUrl = '/reinitialiser-mot-de-passe';
 $mail = 'test.reset+demo@example.com';
-$clients = new app\repositories\ClientRepository($db);
-$client = $clients->create('Client test de réinitialisation', '0340001020', password_hash('ancien-mot-de-passe', PASSWORD_DEFAULT), $mail);
+$client = app\models\Client::create('Client test de réinitialisation', '0340001020', password_hash('ancien-mot-de-passe', PASSWORD_DEFAULT), $mail);
 $directory = sys_get_temp_dir() . '/transport-reset-' . bin2hex(random_bytes(8));
 mkdir($directory, 0700);
 $inbox = $directory . '/testreset+demoexamplecom.html';
@@ -45,7 +44,7 @@ try {
     assert(request('POST', $resetUrl, $password)[0] === 403);
     [$status, , $body] = request('POST', $resetUrl, $form + array_replace($password, ['confirm_password' => 'autre-mot-de-passe']));
     assert($status === 422 && strpos($body, 'id="confirm_password-error"') !== false);
-    assert(password_verify('ancien-mot-de-passe', $clients->findPasswordHash((string) $client['id'])));
+    assert(password_verify('ancien-mot-de-passe', app\models\Client::findPasswordHash((string) $client['id'])));
     assert(request('POST', $resetUrl, $form + $password)[1]['Location'] === '/login');
     assert($db->query('SELECT used_at FROM password_reset_token ORDER BY id DESC LIMIT 1')->fetchColumn() !== null);
     assert(request('POST', $resetUrl, $form + $password)[0] === 410);

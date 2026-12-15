@@ -46,13 +46,13 @@ $router->group('', function (Router $router) {
     $router->post('/backoffice/circuits/create', [CircuitController::class, 'create']);
     $router->get('/backoffice/circuits/@id:[1-9][0-9]*/edit', [CircuitController::class, 'edit']);
     $router->post('/backoffice/circuits/@id:[1-9][0-9]*/edit', [CircuitController::class, 'edit']);
-    $router->post('/backoffice/circuits/@id:[1-9][0-9]*/supprimer', [ArchiveController::class, 'deleteCircuit']);
+    $router->post('/backoffice/circuits/@id:[1-9][0-9]*/supprimer', [CircuitController::class, 'delete']);
     $router->get('/backoffice/vehicules', [VehiculeController::class, 'index']);
     $router->get('/backoffice/vehicules/create', [VehiculeController::class, 'create']);
     $router->post('/backoffice/vehicules/create', [VehiculeController::class, 'create']);
     $router->get('/backoffice/vehicules/@id:[1-9][0-9]*/edit', [VehiculeController::class, 'edit']);
     $router->post('/backoffice/vehicules/@id:[1-9][0-9]*/edit', [VehiculeController::class, 'edit']);
-    $router->post('/backoffice/vehicules/@id:[1-9][0-9]*/supprimer', [ArchiveController::class, 'deleteVehicle']);
+    $router->post('/backoffice/vehicules/@id:[1-9][0-9]*/supprimer', [VehiculeController::class, 'delete']);
     $router->get('/backoffice/clients', [ClientController::class, 'index']);
     $router->get('/backoffice/clients/@id:[1-9][0-9]*/edit', [ClientController::class, 'edit']);
     $router->post('/backoffice/clients/@id:[1-9][0-9]*/edit', [ClientController::class, 'edit']);

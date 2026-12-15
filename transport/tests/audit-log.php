@@ -3,7 +3,7 @@
 // Runs from smoke.php against a fresh, isolated database.
 $auditSavedDb = $db;
 $auditSavedSession = $_SESSION;
-$db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$db = new flight\database\SimplePdo('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $db->exec(file_get_contents(__DIR__ . '/../sql/schema.sql'));
 $db->exec(file_get_contents(__DIR__ . '/../sql/seed.sql'));
 $auditUrl = '/admin/journal';
@@ -47,7 +47,7 @@ foreach ([0, 1] as $active) {
 assert(preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\z/', $db->query('SELECT date_action FROM AuditLog')->fetchColumn()) === 1);
 $db->exec("CREATE TEMP TRIGGER reject_audit BEFORE INSERT ON AuditLog BEGIN SELECT RAISE(ABORT, 'Audit unavailable'); END");
 try {
-    (new app\repositories\UserRepository($db))->toggleActive('2', (int) $_SESSION['user']['id']);
+    app\models\User::toggleActive('2', (int) $_SESSION['user']['id']);
     assert(false, 'The user status must roll back if its audit entry cannot be saved.');
 } catch (PDOException $exception) {
     assert(strpos($exception->getMessage(), 'Audit unavailable') !== false);
@@ -57,11 +57,10 @@ assert((int) $db->query('SELECT active FROM users WHERE id = 2')->fetchColumn() 
 assert((int) $db->query('SELECT COUNT(*) FROM AuditLog')->fetchColumn() === 2);
 $db->exec('DROP TRIGGER reject_audit');
 
-$auditLog = new app\repositories\AuditLogRepository($db);
-$auditLog->record('LOGIN_USER_FAILED', null, 'CLIENT', null);
-$auditLog->record('LOGIN_BACKOFFICE_FAILED', null, 'USER', null);
-$auditLog->record('<script>alert(1)</script>', null, '<b>untrusted</b>', null);
-$entries = $auditLog->findPage([], 1)['entries'];
+app\models\AuditLog::record('LOGIN_USER_FAILED', null, 'CLIENT', null);
+app\models\AuditLog::record('LOGIN_BACKOFFICE_FAILED', null, 'USER', null);
+app\models\AuditLog::record('<script>alert(1)</script>', null, '<b>untrusted</b>', null);
+$entries = app\models\AuditLog::findPage([], 1)['entries'];
 assert(array_column($entries, 'id') === [5, 4, 3, 2, 1]);
 [$status, $headers, $body] = request('GET', $auditUrl);
 assert($status === 200 && $headers['Cache-Control'] === 'no-store');
@@ -80,7 +79,7 @@ foreach ([1 => '2026-12-09T12:00:00.000Z', 2 => '2026-12-10T23:59:59.999Z',
     3 => '2026-12-10T00:00:00.000Z', 4 => '2026-12-11T00:00:00.000Z', 5 => '2026-12-12T12:00:00.000Z'] as $id => $date) {
     $statement->execute([$date, $id]);
 }
-$entries = array_column($auditLog->findPage([], 1)['entries'], null, 'id');
+$entries = array_column(app\models\AuditLog::findPage([], 1)['entries'], null, 'id');
 foreach ([
     [[], [5, 4, 3, 2, 1]],
     [['action_code' => 'STATUS_CHANGED'], [2, 1]],
@@ -116,7 +115,7 @@ foreach (['action_code[]=STATUS_CHANGED', 'action_code=UNKNOWN', "action_code=' 
     'date_debut=2026-12-11&date_fin=2026-12-10'] as $query) {
     assert(request('GET', $auditUrl . '?' . $query)[0] === 400, $query);
 }
-assert($auditLog->findPage([], 1)['total'] === 5);
+assert(app\models\AuditLog::findPage([], 1)['total'] === 5);
 assert(strpos(request('GET', $auditUrl)[2], 'class="pagination"') === false);
 assert(request('GET', $auditUrl . '?page=2')[0] === 404);
 foreach (['0', '-1', 'abc', '1.5', '999999999999999999999999', ''] as $invalid) {
@@ -125,11 +124,11 @@ foreach (['0', '-1', 'abc', '1.5', '999999999999999999999999', ''] as $invalid) 
 assert(request('GET', $auditUrl . '?page[]=1')[0] === 400);
 
 for ($index = 0; $index < 21; $index++) {
-    $auditLog->record('STATUS_CHANGED', (int) $_SESSION['user']['id'], 'USER', 100 + $index);
+    app\models\AuditLog::record('STATUS_CHANGED', (int) $_SESSION['user']['id'], 'USER', 100 + $index);
 }
 $db->exec("UPDATE AuditLog SET date_action = '2026-12-10T12:00:00.000Z' WHERE id > 5");
 foreach ([1 => range(26, 17), 2 => range(16, 7), 3 => range(6, 1)] as $page => $expected) {
-    $result = $auditLog->findPage([], $page);
+    $result = app\models\AuditLog::findPage([], $page);
     assert($result['total'] === 26 && array_column($result['entries'], 'id') === $expected);
     [$status, , $body] = request('GET', $auditUrl . '?page=' . $page);
     assert($status === 200 && substr_count($body, '<tr>') === count($expected) + 1);
@@ -156,7 +155,7 @@ foreach ([1 => 10, 2 => 10, 3 => 2] as $page => $count) {
         assert($linkQuery === $query + ['page' => (string) ($page - 1)]);
     }
 }
-$result = $auditLog->findPage($query, 3);
+$result = app\models\AuditLog::findPage($query, 3);
 assert($result['total'] === 22 && array_column($result['entries'], 'id') === [6, 2]);
 assert(request('GET', $auditUrl . '?action_code=LOGIN_USER_FAILED&page=2')[0] === 404);
 assert(request('GET', $auditUrl . '?date_fin=2020-01-01')[0] === 200);

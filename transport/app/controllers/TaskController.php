@@ -2,7 +2,8 @@
 
 namespace app\controllers;
 
-use app\repositories\TaskRepository;
+use app\models\Task;
+use app\models\TaskDetail;
 use Flight;
 
 class TaskController
@@ -12,8 +13,7 @@ class TaskController
         if (!self::authorize()) {
             return;
         }
-        $tasks = new TaskRepository(Flight::db());
-        Flight::render('tasks/index', ['tasks' => $tasks->findAll(), 'error' => $error, 'title' => $title]);
+        Flight::render('tasks/index', ['tasks' => Task::findAll(), 'error' => $error, 'title' => $title]);
     }
 
     public static function create(): void
@@ -27,7 +27,7 @@ class TaskController
             self::index('Enter a task name of 1–200 characters, without control characters.', is_string($title) ? $title : '');
             return;
         }
-        (new TaskRepository(Flight::db()))->create(trim($title));
+        Task::creer(['title' => trim($title)]);
         Flight::redirect('/tasks');
     }
 
@@ -57,12 +57,11 @@ class TaskController
             ]);
             return;
         }
-        $tasks = new TaskRepository(Flight::db());
-        if (!$tasks->addDetail($id, trim($description))) {
+        if (!TaskDetail::addDetail($id, trim($description))) {
             Flight::halt(404, 'Task not found.');
             return;
         }
-        $task = $tasks->findById($id);
+        $task = Task::findById($id);
         Flight::redirect($task ? '/tasks/' . $id . '?page=' . (int) ceil($task['detail_count'] / 10) : '/tasks');
     }
 
@@ -80,7 +79,7 @@ class TaskController
             Flight::halt(422, 'Invalid completion value.');
             return;
         }
-        if (!(new TaskRepository(Flight::db()))->setCompletion($id, $detailId, $completed === '1')) {
+        if (!TaskDetail::setCompletion($id, $detailId, $completed === '1')) {
             Flight::halt(404, 'Subtask not found.');
             return;
         }
@@ -115,7 +114,7 @@ class TaskController
             }
             if ($error === '') {
                 try {
-                    (new TaskRepository(Flight::db()))->update($id, trim($title), array_map('trim', $details));
+                    Task::update($id, trim($title), array_map('trim', $details));
                     Flight::redirect('/tasks');
                     return;
                 } catch (\DomainException $exception) {
@@ -139,8 +138,7 @@ class TaskController
         if (!self::authorize(true)) {
             return;
         }
-        $tasks = new TaskRepository(Flight::db());
-        $task = $tasks->findById($id);
+        $task = Task::findById($id);
         if (!$task) {
             Flight::halt(404, 'Task not found.');
             return;
@@ -149,7 +147,7 @@ class TaskController
             Flight::halt(422, 'Confirm deletion before continuing.');
             return;
         }
-        if (!$tasks->delete($id)) {
+        if (!Task::archiver($id)) {
             Flight::halt(404, 'Task not found.');
             return;
         }
@@ -187,8 +185,7 @@ class TaskController
             Flight::halt(400, 'Invalid page number.');
             return null;
         }
-        $tasks = new TaskRepository(Flight::db());
-        $task = $tasks->findById($id);
+        $task = Task::findById($id);
         if (!$task) {
             Flight::halt(404, 'Task not found.');
             return null;
@@ -198,6 +195,6 @@ class TaskController
             Flight::halt(404, 'Page not found.');
             return null;
         }
-        return ['task' => $task, 'details' => $tasks->findDetails($id, $page), 'page' => $page, 'pages' => $pages];
+        return ['task' => $task, 'details' => TaskDetail::findDetails($id, $page), 'page' => $page, 'pages' => $pages];
     }
 }

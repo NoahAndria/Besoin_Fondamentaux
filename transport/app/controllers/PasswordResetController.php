@@ -2,8 +2,8 @@
 
 namespace app\controllers;
 
-use app\repositories\ClientRepository;
-use app\repositories\PasswordResetRepository;
+use app\models\Client;
+use app\models\PasswordResetToken;
 use app\services\ClientValidation;
 use app\services\SimulatedInbox;
 use DateTimeImmutable;
@@ -27,7 +27,7 @@ class PasswordResetController
             if ($error !== null) {
                 $errors['mail'] = $error;
             } else {
-                $client = (new ClientRepository(Flight::db()))->findByMail($mail);
+                $client = Client::findByMail($mail);
                 if ($client === null) {
                     $errors['mail'] = 'Aucun compte client ne correspond à cette adresse e-mail.';
                 } elseif (self::generateMessage($client)) {
@@ -64,8 +64,7 @@ class PasswordResetController
         $tokenHash = is_string($token) && preg_match('/\A[a-f0-9]{64}\z/', $token) === 1
             ? hash('sha256', $token)
             : null;
-        $tokens = new PasswordResetRepository(Flight::db());
-        $valid = $tokenHash !== null && $tokens->isActive($tokenHash);
+        $valid = $tokenHash !== null && PasswordResetToken::isActive($tokenHash);
         $errors = [];
         if ($valid && $writing) {
             $password = $request->data->new_password;
@@ -74,7 +73,7 @@ class PasswordResetController
                 'confirm_password' => ClientValidation::confirmationError($password, $request->data->confirm_password),
             ]);
             if (!$errors) {
-                if ($tokens->complete($tokenHash, password_hash($password, PASSWORD_DEFAULT))) {
+                if (PasswordResetToken::complete($tokenHash, password_hash($password, PASSWORD_DEFAULT))) {
                     $_SESSION['password_reset_complete'] = true;
                     Flight::redirect('/login');
                     return;
@@ -99,7 +98,7 @@ class PasswordResetController
         $pdo = Flight::db();
         $pdo->beginTransaction();
         try {
-            (new PasswordResetRepository($pdo))->issue((int) $client['id'], hash('sha256', $token), $expiry->format('Y-m-d H:i:s'));
+            PasswordResetToken::issue((int) $client['id'], hash('sha256', $token), $expiry->format('Y-m-d H:i:s'));
             if (!$inbox->write($client['mail'], $html)) {
                 $pdo->rollBack();
                 return false;

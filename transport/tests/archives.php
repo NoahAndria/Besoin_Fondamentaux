@@ -2,7 +2,6 @@
 
 $savedSession = $_SESSION;
 $archiveUrl = '/backoffice/suppressions';
-$departures = new app\repositories\DepartRepository($db);
 $reservations = $db->query('SELECT * FROM reservation ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
 foreach ([
     ['circuits', 'circuit', 'Tana → Majunga'],
@@ -32,10 +31,10 @@ foreach ([
     assert(strpos($body, $label) !== false && strpos($body, $restore) !== false);
 
     $_SESSION = ['client' => ['id' => 2]];
-    assert(!isset(array_column($departures->findUpcoming(), null, 'id')[1]));
+    assert(!isset(array_column(app\models\CircuitVehicule::findUpcoming(), null, 'id')[1]));
     assert(strpos(request('GET', '/client/reservations')[2], 'Réservation n° 2') !== false);
     assert(strpos(request('GET', '/client/departs/1')[2], 'Réservation indisponible') !== false);
-    assert(!$departures->reserve('1', 2, 1, str_repeat('c', 32)));
+    assert(!app\models\Reservation::reserve('1', 2, 1, str_repeat('c', 32)));
     assert($db->query('SELECT * FROM reservation ORDER BY id')->fetchAll(PDO::FETCH_ASSOC) === $reservations);
 
     $_SESSION = $savedSession;
@@ -43,6 +42,18 @@ foreach ([
     assert(request('POST', $archiveUrl . '/users/1/restaurer', $form)[0] === 404);
     assert(request('POST', $restore, $form)[1]['Location'] === $archiveUrl);
     assert($db->query($rowQuery)->fetch(PDO::FETCH_ASSOC) === $original);
-    assert(isset(array_column($departures->findUpcoming(), null, 'id')[1]));
+    assert(isset(array_column(app\models\CircuitVehicule::findUpcoming(), null, 'id')[1]));
 }
 $_SESSION = $savedSession;
+
+$db->beginTransaction();
+try {
+    $db->exec("UPDATE tasks SET title = 'archive-sort-task', deleted_at = '2020-01-01 00:00:00' WHERE id = 1;
+        UPDATE circuit SET label = 'archive-sort-circuit', deleted_at = '2020-01-02 00:00:00' WHERE id = 1;
+        UPDATE vehicule SET immatriculation = 'archive-sort-vehicle1', deleted_at = '2020-01-02 00:00:00' WHERE id = 1;
+        UPDATE vehicule SET immatriculation = 'archive-sort-vehicle2', deleted_at = '2020-01-02 00:00:00' WHERE id = 2");
+    preg_match_all('~<td>(archive-sort-[a-z0-9]+)</td>~', request('GET', $archiveUrl)[2], $labels);
+    assert($labels[1] === ['archive-sort-circuit', 'archive-sort-vehicle2', 'archive-sort-vehicle1', 'archive-sort-task']);
+} finally {
+    $db->rollBack();
+}
