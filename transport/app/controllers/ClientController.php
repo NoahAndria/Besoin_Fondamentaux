@@ -2,7 +2,7 @@
 
 namespace app\controllers;
 
-use app\repositories\ClientRepository;
+use app\models\Client;
 use app\services\ClientValidation;
 use Flight;
 use PDOException;
@@ -14,8 +14,7 @@ class ClientController
         if (!self::authorize()) {
             return;
         }
-        $clients = new ClientRepository(Flight::db());
-        Flight::render('clients/index', ['clients' => $clients->findAll()]);
+        Flight::render('clients/index', ['clients' => Client::findAll()]);
     }
 
     public static function edit(string $id): void
@@ -24,8 +23,7 @@ class ClientController
         if (!self::authorize($writing)) {
             return;
         }
-        $clients = new ClientRepository(Flight::db());
-        $client = $clients->findById($id);
+        $client = Client::findById($id);
         if ($client === null) {
             Flight::halt(404, 'Client introuvable.');
             return;
@@ -46,11 +44,11 @@ class ClientController
                 $error = 'Saisissez une adresse e-mail valide.';
             } else {
                 try {
-                    if ($clients->update($id, $client['nom'], $client['tel'], $mail === '' ? null : strtolower($mail))) {
+                    if (Client::update($id, $client['nom'], $client['tel'], $mail === '' ? null : strtolower($mail))) {
                         Flight::redirect('/backoffice/clients');
                         return;
                     }
-                    if ($clients->findById($id) === null) {
+                    if (Client::findById($id) === null) {
                         Flight::halt(404, 'Client introuvable.');
                         return;
                     }

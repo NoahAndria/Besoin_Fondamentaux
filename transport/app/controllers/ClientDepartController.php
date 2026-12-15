@@ -2,9 +2,10 @@
 
 namespace app\controllers;
 
-use app\repositories\DepartRepository;
-use app\repositories\CircuitRepository;
-use app\repositories\VehiculeRepository;
+use app\models\Categorie;
+use app\models\Circuit;
+use app\models\CircuitVehicule;
+use app\models\Reservation;
 use Flight;
 
 class ClientDepartController
@@ -29,16 +30,15 @@ class ClientDepartController
                 return;
             }
         }
-        if (!isset(DepartRepository::SORTS[$filters['tri']]) || preg_match('/\A[^\x00-\x1F\x7F]{0,200}\z/u', $filters['recherche']) !== 1) {
+        if (!isset(CircuitVehicule::SORTS[$filters['tri']]) || preg_match('/\A[^\x00-\x1F\x7F]{0,200}\z/u', $filters['recherche']) !== 1) {
             Flight::halt(400, 'Paramètres de recherche ou de tri invalides.');
             return;
         }
-        $departs = new DepartRepository(Flight::db());
         Flight::render('client/departs', [
-            'departs' => $departs->findUpcoming($filters),
+            'departs' => CircuitVehicule::findUpcoming($filters),
             'filters' => $filters,
-            'categories' => (new VehiculeRepository(Flight::db()))->findCategories(),
-            'circuits' => (new CircuitRepository(Flight::db()))->findAll(),
+            'categories' => Categorie::findAll(),
+            'circuits' => Circuit::findAll(),
         ]);
     }
 
@@ -50,7 +50,7 @@ class ClientDepartController
             $errors = $quantity !== null && $places === null
                 ? ['places' => 'Saisissez un nombre entier de places, égal ou supérieur à 1.']
                 : [];
-            self::showDepart(new DepartRepository(Flight::db()), $id, $errors, $errors ? 422 : 200, $places, true);
+            self::showDepart($id, $errors, $errors ? 422 : 200, $places, true);
         }
     }
 
@@ -63,23 +63,22 @@ class ClientDepartController
             Flight::halt(403, 'Jeton de formulaire invalide. Rechargez la page.');
             return;
         }
-        $departs = new DepartRepository(Flight::db());
         $places = self::parsePlaces(Flight::request()->data->places);
         $token = Flight::request()->data->confirmation_token;
         if ($places === null) {
-            self::showDepart($departs, $id, ['places' => 'Saisissez un nombre entier de places, égal ou supérieur à 1.'], 422);
+            self::showDepart($id, ['places' => 'Saisissez un nombre entier de places, égal ou supérieur à 1.'], 422);
             return;
         }
         if (!is_string($token) || preg_match('/\A[a-f0-9]{32}\z/', $token) !== 1) {
-            self::showDepart($departs, $id, ['form' => 'La confirmation est invalide. Cliquez de nouveau sur Réserver.'], 422, $places);
+            self::showDepart($id, ['form' => 'La confirmation est invalide. Cliquez de nouveau sur Réserver.'], 422, $places);
             return;
         }
-        if ($departs->reserve($id, (int) $_SESSION['client']['id'], $places, $token)) {
+        if (Reservation::reserve($id, (int) $_SESSION['client']['id'], $places, $token)) {
             $_SESSION['reservation_confirmee'] = true;
             Flight::redirect('/client/reservations');
             return;
         }
-        self::showDepart($departs, $id, ['places' => 'Ce nombre de places n’est plus disponible pour ce départ.'], 409, $places);
+        self::showDepart($id, ['places' => 'Ce nombre de places n’est plus disponible pour ce départ.'], 409, $places);
     }
 
     public static function reservations(): void
@@ -87,18 +86,17 @@ class ClientDepartController
         if (!self::authorize()) {
             return;
         }
-        $departs = new DepartRepository(Flight::db());
         $confirmed = $_SESSION['reservation_confirmee'] ?? false;
         unset($_SESSION['reservation_confirmee']);
         Flight::render('client/reservations', [
-            'reservations' => $departs->reservationsForClient((int) $_SESSION['client']['id']),
+            'reservations' => Reservation::reservationsForClient((int) $_SESSION['client']['id']),
             'confirmed' => $confirmed,
         ]);
     }
 
-    private static function showDepart(DepartRepository $departs, string $id, array $errors = [], int $status = 200, ?int $places = null, bool $preview = false): void
+    private static function showDepart(string $id, array $errors = [], int $status = 200, ?int $places = null, bool $preview = false): void
     {
-        $depart = $departs->findById($id);
+        $depart = CircuitVehicule::findById($id);
         if ($depart === null) {
             Flight::halt(404, 'Départ introuvable.');
             return;

@@ -22,12 +22,11 @@ foreach ([$savedSession, $adminSession] as $session) {
     assert(request('GET', '/backoffice/circuits/create')[0] === 200);
 }
 $_SESSION = $savedSession;
-$circuits = new app\repositories\CircuitRepository($db);
-$original = $circuits->findById('1');
+$original = app\models\Circuit::findById('1');
 $assignments = $db->query('SELECT * FROM circuit_vehicule WHERE id_circuit = 1')->fetchAll(PDO::FETCH_ASSOC);
 $reservationQuery = 'SELECT r.* FROM reservation r JOIN circuit_vehicule d ON d.id = r.id_depart WHERE d.id_circuit = 1';
 $reservations = $db->query($reservationQuery)->fetchAll(PDO::FETCH_ASSOC);
-$count = count($circuits->findAll());
+$count = count(app\models\Circuit::findAll());
 $valid = ['label' => 'Tana → Fianarantsoa', 'duree_estimee_minutes' => '360', 'prix_ar' => '0'];
 foreach (['/backoffice/circuits/create', '/backoffice/circuits/1/edit'] as $url) {
     assert(request('POST', $url, $valid)[0] === 403);
@@ -42,31 +41,31 @@ foreach ([['label' => '   '], ['label' => ['bad']], ['label' => str_repeat('a', 
     foreach (['/backoffice/circuits/create', '/backoffice/circuits/1/edit'] as $url) {
         assert(request('POST', $url, array_replace($valid, $invalid) + ['csrf_token' => $_SESSION['csrf_token']])[0] === 422);
     }
-    assert(count($circuits->findAll()) === $count && $circuits->findById('1') === $original);
+    assert(count(app\models\Circuit::findAll()) === $count && app\models\Circuit::findById('1') === $original);
 }
 assert(request('POST', '/backoffice/circuits/create', ['csrf_token' => $_SESSION['csrf_token']])[0] === 422);
 $duplicate = array_replace($valid, ['label' => $original['label']]);
 $response = request('POST', '/backoffice/circuits/create', $duplicate + ['csrf_token' => $_SESSION['csrf_token']]);
 assert($response[0] === 422 && strpos($response[2], 'Un circuit porte déjà ce libellé.') !== false);
-assert(count($circuits->findAll()) === $count);
+assert(count(app\models\Circuit::findAll()) === $count);
 
 $response = request('POST', '/backoffice/circuits/create', array_replace($valid, ['label' => '  ' . $valid['label'] . '  ']) + ['csrf_token' => $_SESSION['csrf_token']]);
 assert($response[0] === 303 && $response[1]['Location'] === '/backoffice/circuits');
 $newId = (string) $db->lastInsertId();
-assert(count($circuits->findAll()) === $count + 1);
-assert($circuits->findById($newId) === ['id' => (int) $newId, 'label' => $valid['label'], 'duree_estimee_minutes' => 360, 'prix_ar' => 0]);
+assert(count(app\models\Circuit::findAll()) === $count + 1);
+assert(app\models\Circuit::findById($newId) === ['id' => (int) $newId, 'label' => $valid['label'], 'duree_estimee_minutes' => 360, 'prix_ar' => 0]);
 $body = request('GET', '/backoffice/circuits/' . $newId . '/edit')[2];
 assert(strpos($body, 'value="Tana → Fianarantsoa"') !== false && strpos($body, 'value="360"') !== false);
 assert(strpos($body, 'action="/backoffice/circuits/' . $newId . '/edit"') !== false);
 $response = request('POST', '/backoffice/circuits/1/edit', $valid + ['csrf_token' => $_SESSION['csrf_token']]);
-assert($response[0] === 422 && $circuits->findById('1') === $original);
+assert($response[0] === 422 && app\models\Circuit::findById('1') === $original);
 
 $edited = ['label' => '<script>alert(1)</script>', 'duree_estimee_minutes' => '1', 'prix_ar' => '25000'];
 foreach ([1, 2] as $attempt) {
     $response = request('POST', '/backoffice/circuits/1/edit', $edited + ['csrf_token' => $_SESSION['csrf_token']]);
     assert($response[0] === 303 && $response[1]['Location'] === '/backoffice/circuits');
 }
-assert($circuits->findById('1') === ['id' => 1, 'label' => $edited['label'], 'duree_estimee_minutes' => 1, 'prix_ar' => 25000]);
+assert(app\models\Circuit::findById('1') === ['id' => 1, 'label' => $edited['label'], 'duree_estimee_minutes' => 1, 'prix_ar' => 25000]);
 foreach (['/backoffice/circuits', '/backoffice/circuits/1/edit'] as $url) {
     $body = request('GET', $url)[2];
     assert(strpos($body, '&lt;script&gt;alert(1)&lt;/script&gt;') !== false && strpos($body, '<script>') === false);

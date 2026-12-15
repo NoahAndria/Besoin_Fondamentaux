@@ -11,6 +11,7 @@ $app = Flight::app();
 $config = require __DIR__ . '/../app/config/config.php';
 require __DIR__ . '/../app/config/services.php';
 $db = $app->db();
+assert($db instanceof flight\database\SimplePdo);
 assert($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite');
 assert($db->query('PRAGMA database_list')->fetch(PDO::FETCH_ASSOC)['file'] === realpath($config['database']['path']));
 assert((int) $db->query('PRAGMA foreign_keys')->fetchColumn() === 1);
@@ -18,7 +19,7 @@ assert($db->query('PRAGMA integrity_check')->fetchColumn() === 'ok');
 assert($db->query('PRAGMA foreign_key_check')->fetchAll() === []);
 assert((int) $db->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN ('roles', 'users', 'tasks', 'task_details')")->fetchColumn() === 4);
 
-$db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$db = new flight\database\SimplePdo('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $db->exec(file_get_contents(__DIR__ . '/../sql/schema.sql'));
 foreach (['roles', 'users', 'AuditLog', 'tasks', 'task_details', 'client', 'password_reset_token', 'marque', 'categorie', 'circuit', 'vehicule', 'circuit_vehicule', 'reservation'] as $table) {
     assert((int) $db->query('SELECT COUNT(*) FROM ' . $table)->fetchColumn() === 0);
@@ -57,13 +58,15 @@ function request(string $method, string $url, array $data = []): array
     $_POST = $data;
     parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $_GET);
     $_SESSION['csrf_token'] = $_SESSION['csrf_token'] ?? bin2hex(random_bytes(32));
-    Flight::map('db', function () use ($db) { return $db; });
+    Flight::map('db', function () use (&$db) { return $db; });
     Flight::map('halt', function ($code, $message) { Flight::app()->_halt($code, $message, false); });
     ob_start();
     require __DIR__ . '/../public/index.php';
     $body = ob_get_clean();
     return [Flight::response()->status(), Flight::response()->headers(), $body];
 }
+
+Flight::map('db', function () use (&$db) { return $db; });
 
 require __DIR__ . '/clients.php';
 require __DIR__ . '/client-profile.php';

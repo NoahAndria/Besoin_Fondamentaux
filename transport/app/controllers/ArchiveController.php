@@ -2,11 +2,15 @@
 
 namespace app\controllers;
 
-use app\repositories\ArchiveRepository;
+use app\models\Circuit;
+use app\models\Task;
+use app\models\Vehicule;
 use Flight;
 
 class ArchiveController
 {
+    private const MODELS = ['taches' => Task::class, 'circuits' => Circuit::class, 'vehicules' => Vehicule::class];
+
     public static function index(): void
     {
         if (!self::authorize()) {
@@ -14,8 +18,11 @@ class ArchiveController
         }
         $restored = $_SESSION['archive_restored'] ?? false;
         unset($_SESSION['archive_restored']);
+        $entries = array_merge(Task::archives(), Circuit::archives(), Vehicule::archives());
+        usort($entries, fn($left, $right) => strcmp($right['deleted_at'], $left['deleted_at'])
+            ?: strcmp($left['type'], $right['type']) ?: $right['id'] <=> $left['id']);
         Flight::render('archives/index', [
-            'entries' => (new ArchiveRepository(Flight::db()))->findAll(),
+            'entries' => $entries,
             'restored' => $restored,
         ]);
     }
@@ -25,38 +32,13 @@ class ArchiveController
         if (!self::authorize(true)) {
             return;
         }
-        if (!(new ArchiveRepository(Flight::db()))->restore($type, $id)) {
+        $model = self::MODELS[$type] ?? null;
+        if ($model === null || !$model::restaurer($id)) {
             Flight::halt(404, 'Élément supprimé introuvable.');
             return;
         }
         $_SESSION['archive_restored'] = true;
         Flight::redirect('/backoffice/suppressions');
-    }
-
-    public static function deleteCircuit(string $id): void
-    {
-        self::delete('circuits', $id);
-    }
-
-    public static function deleteVehicle(string $id): void
-    {
-        self::delete('vehicules', $id);
-    }
-
-    private static function delete(string $type, string $id): void
-    {
-        if (!self::authorize(true)) {
-            return;
-        }
-        if (Flight::request()->data->confirm !== '1') {
-            Flight::halt(422, 'Confirmez la suppression pour continuer.');
-            return;
-        }
-        if (!(new ArchiveRepository(Flight::db()))->delete($type, $id)) {
-            Flight::halt(404, 'Élément introuvable.');
-            return;
-        }
-        Flight::redirect('/backoffice/' . $type);
     }
 
     private static function authorize(bool $writing = false): bool

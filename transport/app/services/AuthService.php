@@ -2,20 +2,13 @@
 
 namespace app\services;
 
-use app\repositories\UserRepository;
+use app\models\User;
 
 class AuthService
 {
-    private UserRepository $users;
-
-    public function __construct(UserRepository $users)
-    {
-        $this->users = $users;
-    }
-
     public function authenticate(string $email, string $password): ?array
     {
-        $user = $this->users->findByEmail(trim($email));
+        $user = User::findByEmail(trim($email));
         if (!$user || !password_verify($password, $user['password_hash'])) {
             return null;
         }

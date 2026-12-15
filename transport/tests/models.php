@@ -4,7 +4,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 (function () {
     Flight::app()->path(dirname(__DIR__));
-    $db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $db = new flight\database\SimplePdo('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $db->exec(file_get_contents(__DIR__ . '/../sql/schema.sql'));
     $db->exec(file_get_contents(__DIR__ . '/../sql/seed.sql'));
     $db->exec("INSERT INTO AuditLog (action_code) VALUES ('TEST');
@@ -47,3 +47,5 @@ require_once __DIR__ . '/../vendor/autoload.php';
 })();
 
 echo "Model schema and PDO hydration tests passed.\n";
+
+require __DIR__ . '/models-crud.php';

@@ -2,8 +2,8 @@
 
 namespace app\controllers;
 
-use app\repositories\AuditLogRepository;
-use app\repositories\ClientRepository;
+use app\models\AuditLog;
+use app\models\Client;
 use app\services\ClientAuthService;
 use app\services\ClientValidation;
 use Flight;
@@ -37,15 +37,15 @@ class ClientAuthController
             'password' => !is_string($password) || $password === '' ? 'Saisissez votre mot de passe.' : null,
         ]);
         if ($errors) {
-            (new AuditLogRepository(Flight::db()))->record('LOGIN_USER_FAILED', null, 'CLIENT', null);
+            AuditLog::record('LOGIN_USER_FAILED', null, 'CLIENT', null);
             Flight::response()->status(422);
             Flight::render('auth/client-login', ['mail' => $mail, 'errors' => $errors]);
             return;
         }
-        $auth = new ClientAuthService(new ClientRepository(Flight::db()));
+        $auth = new ClientAuthService();
         $client = $auth->authenticate($mail, $password);
         if (!$client) {
-            (new AuditLogRepository(Flight::db()))->record('LOGIN_USER_FAILED', null, 'CLIENT', null);
+            AuditLog::record('LOGIN_USER_FAILED', null, 'CLIENT', null);
             Flight::response()->status(401);
             Flight::render('auth/client-login', [
                 'mail' => $mail,
@@ -83,16 +83,15 @@ class ClientAuthController
                 'password' => ClientValidation::newPasswordError($password),
             ]);
             if (!$form['errors']) {
-                $clients = new ClientRepository(Flight::db());
                 $mail = strtolower($form['mail']);
-                $client = $clients->create($form['name'], $tel, password_hash($password, PASSWORD_DEFAULT), $mail);
+                $client = Client::create($form['name'], $tel, password_hash($password, PASSWORD_DEFAULT), $mail);
                 if ($client) {
                     self::startSession($client);
                     return;
                 }
                 $form['errors'] = array_filter([
-                    'mail' => $clients->findByMail($mail) ? 'Un compte utilise déjà cette adresse e-mail.' : null,
-                    'tel' => $clients->findByTel($tel) ? 'Un compte utilise déjà ce numéro de téléphone.' : null,
+                    'mail' => Client::findByMail($mail) ? 'Un compte utilise déjà cette adresse e-mail.' : null,
+                    'tel' => Client::findByTel($tel) ? 'Un compte utilise déjà ce numéro de téléphone.' : null,
                 ]);
             }
             Flight::response()->status(422);

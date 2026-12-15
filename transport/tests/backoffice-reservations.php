@@ -2,10 +2,9 @@
 
 // Runs from smoke.php against a fresh, isolated database.
 $savedSession = $_SESSION;
-$db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$db = new flight\database\SimplePdo('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $db->exec(file_get_contents(__DIR__ . '/../sql/schema.sql'));
 $db->exec(file_get_contents(__DIR__ . '/../sql/seed.sql'));
-$departs = new app\repositories\DepartRepository($db);
 assert((int) $db->query("SELECT COUNT(*) FROM reservation WHERE statut = 'envoye'")->fetchColumn() === 3);
 foreach (['invalide', null] as $status) {
     try {
@@ -34,7 +33,7 @@ foreach ([$savedSession, $adminSession] as $session) {
 $_SESSION = $savedSession;
 $original = $db->query('SELECT * FROM reservation WHERE id = 1')->fetch(PDO::FETCH_ASSOC);
 $other = $db->query('SELECT * FROM reservation WHERE id = 2')->fetch(PDO::FETCH_ASSOC);
-assert((int) $departs->findById('1')['places_restantes'] === 12);
+assert((int) app\models\CircuitVehicule::findById('1')['places_restantes'] === 12);
 assert(request('GET', '/backoffice/reservations/1/annuler')[0] === 405);
 assert(request('POST', '/backoffice/reservations/1/annuler')[0] === 403);
 assert(request('POST', '/backoffice/reservations/1/annuler', ['csrf_token' => 'bad'])[0] === 403);
@@ -49,8 +48,8 @@ foreach ([1, 2] as $attempt) {
 assert($db->query('SELECT * FROM reservation WHERE id = 1')->fetch(PDO::FETCH_ASSOC) === array_replace($original, ['statut' => 'annule']));
 assert($db->query('SELECT * FROM reservation WHERE id = 2')->fetch(PDO::FETCH_ASSOC) === $other);
 assert((int) $db->query('SELECT COUNT(*) FROM reservation')->fetchColumn() === 3);
-assert((int) $departs->findById('1')['places_restantes'] === 13);
-assert((int) array_column($departs->findUpcoming(), null, 'id')[1]['places_restantes'] === 13);
+assert((int) app\models\CircuitVehicule::findById('1')['places_restantes'] === 13);
+assert((int) array_column(app\models\CircuitVehicule::findUpcoming(), null, 'id')[1]['places_restantes'] === 13);
 assert(request('POST', '/backoffice/reservations/999/annuler', $form)[0] === 404);
 assert(request('POST', '/backoffice/reservations/not-a-number/annuler', $form)[0] === 404);
 assert((int) $db->query('SELECT COUNT(*) FROM AuditLog')->fetchColumn() === 0);
@@ -58,19 +57,18 @@ $body = request('GET', '/backoffice/reservations')[2];
 assert(strpos($body, 'Annulée') !== false && strpos($body, 'action="/backoffice/reservations/1/annuler"') === false);
 
 $token = str_repeat('a', 32);
-assert($departs->reserve('1', 1, 13, $token));
-assert($departs->reserve('1', 1, 13, $token));
+assert(app\models\Reservation::reserve('1', 1, 13, $token));
+assert(app\models\Reservation::reserve('1', 1, 13, $token));
 $newId = (string) $db->lastInsertId();
-assert((int) $departs->findById('1')['places_restantes'] === 0);
-assert(!$departs->reserve('1', 2, 1, str_repeat('b', 32)));
-$vehicles = new app\repositories\VehiculeRepository($db);
-assert(!$vehicles->update('1', 'BUS-DEMO-01', 1, 2, 1, 1, 1));
+assert((int) app\models\CircuitVehicule::findById('1')['places_restantes'] === 0);
+assert(!app\models\Reservation::reserve('1', 2, 1, str_repeat('b', 32)));
+assert(!app\models\Vehicule::update('1', 'BUS-DEMO-01', 1, 2, 1, 1, 1));
 assert(request('POST', '/backoffice/reservations/' . $newId . '/annuler', $form)[0] === 303);
-assert((int) $departs->findById('1')['places_restantes'] === 13);
-assert(!$departs->reserve('1', 1, 13, $token));
-assert($departs->reserve('1', 1, 13, str_repeat('b', 32)));
+assert((int) app\models\CircuitVehicule::findById('1')['places_restantes'] === 13);
+assert(!app\models\Reservation::reserve('1', 1, 13, $token));
+assert(app\models\Reservation::reserve('1', 1, 13, str_repeat('b', 32)));
 assert(request('POST', '/backoffice/reservations/' . $db->lastInsertId() . '/annuler', $form)[0] === 303);
-assert($vehicles->update('1', 'BUS-DEMO-01', 1, 2, 1, 1, 1));
+assert(app\models\Vehicule::update('1', 'BUS-DEMO-01', 1, 2, 1, 1, 1));
 
 $db->exec("CREATE TEMP TRIGGER reject_audit BEFORE INSERT ON AuditLog BEGIN SELECT RAISE(ABORT, 'Audit unavailable'); END");
 $_SESSION = $adminSession;

@@ -2,20 +2,13 @@
 
 namespace app\services;
 
-use app\repositories\ClientRepository;
+use app\models\Client;
 
 class ClientAuthService
 {
-    private ClientRepository $clients;
-
-    public function __construct(ClientRepository $clients)
-    {
-        $this->clients = $clients;
-    }
-
     public function authenticate(string $mail, string $password): ?array
     {
-        $client = $this->clients->findByMail(trim($mail));
+        $client = Client::findByMail(trim($mail));
         if (!$client || !password_verify($password, $client['mdp_hash'])) {
             return null;
         }

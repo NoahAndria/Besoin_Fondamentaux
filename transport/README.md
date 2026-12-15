@@ -87,11 +87,14 @@ request. The user list never selects password hashes.
 ## Follow the flow
 
 `app/config/bootstrap.php` starts the session. `app/config/services.php` registers
-PDO, and `app/config/routes.php` maps the login and protected page routes.
+Flight's `SimplePdo`, and `app/config/routes.php` maps URLs to controllers.
+Controllers validate requests and call the models in `app/models`; SQL and database
+operations live in those models. The models also keep transaction boundaries for
+database changes, reservation capacity checks, and soft deletion rules.
 `AuthController` reads the form, calls `AuthService` and stores the authenticated
-user's ID, email and role in the session. `UserRepository` loads the user and role
+user's ID, email and role in the session. The `User` model loads the user and role
 with a prepared SQL query. Passwords are checked with `password_verify()`.
-`ClientAuthController`, `ClientAuthService`, and `ClientRepository` handle the client
+`ClientAuthController`, `ClientAuthService`, and the `Client` model handle the client
 login in the same way, storing only the client's ID, name, and telephone number.
 
 `HomeController` checks the session and role before displaying either protected
@@ -99,7 +102,7 @@ URL. Both URLs show the user's ID, email and role in `app/views/home.php` after 
 The shared sidebar in `app/views/partials/sidebar.php` links to My account and Tasks,
 and includes logout. `/tasks` shows the shared task list in `app/views/tasks/index.php`.
 Every logged-in user can view every task. Clicking a title opens `/tasks/{id}`;
-`TaskController` and `TaskRepository` load its details for `app/views/tasks/details.php`.
+`TaskController`, `Task`, and `TaskDetail` load its details for `app/views/tasks/details.php`.
 Each detail belongs to one task through `task_details.task_id`.
 Every logged-in user can add, edit, complete and delete shared tasks. Add buttons
 open a dialog with one name field. Names are validated on the server as nonempty
