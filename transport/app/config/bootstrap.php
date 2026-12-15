@@ -41,5 +41,6 @@ $_SESSION['csrf_token'] = $_SESSION['csrf_token'] ?? bin2hex(random_bytes(32));
 
 $router = $app->router();
 require __DIR__ . '/routes.php';
+require __DIR__ . '/../api/routes.php';
 
 $app->start();
