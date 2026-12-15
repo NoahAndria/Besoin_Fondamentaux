@@ -2,7 +2,8 @@
 
 namespace app\controllers;
 
-use app\repositories\ClientRepository;
+use app\models\Client;
+use app\services\ClientValidation;
 use Flight;
 use PDOException;
 
@@ -13,8 +14,7 @@ class ClientController
         if (!self::authorize()) {
             return;
         }
-        $clients = new ClientRepository(Flight::db());
-        Flight::render('clients/index', ['clients' => $clients->findAll()]);
+        Flight::render('clients/index', ['clients' => Client::findAll()]);
     }
 
     public static function edit(string $id): void
@@ -23,39 +23,52 @@ class ClientController
         if (!self::authorize($writing)) {
             return;
         }
-        $clients = new ClientRepository(Flight::db());
-        $client = $clients->findById($id);
+        $client = Client::findById($id);
         if ($client === null) {
             Flight::halt(404, 'Client introuvable.');
             return;
         }
         $error = '';
+        $mail = '';
+        $canSetMail = $_SESSION['user']['role'] === 'ADMIN' && $client['mail'] === null;
         if ($writing) {
             foreach (['nom', 'tel'] as $field) {
                 $value = Flight::request()->data[$field];
                 $client[$field] = is_string($value) ? trim($value) : '';
             }
+            $mail = $canSetMail ? ClientValidation::text(Flight::request()->data->mail) : '';
             if (preg_match('/\A[^\x00-\x1F\x7F]{1,200}\z/u', $client['nom']) !== 1
                 || strlen($client['tel']) > 30 || preg_match('/\A\+?[0-9][0-9 ()-]*\z/', $client['tel']) !== 1) {
                 $error = 'Saisissez un nom de 1 à 200 caractères et un numéro de téléphone de 30 caractères maximum (chiffres, espaces, parenthèses, tirets et préfixe +).';
+            } elseif ($mail !== '' && ClientValidation::mailError($mail) !== null) {
+                $error = 'Saisissez une adresse e-mail valide.';
             } else {
                 try {
-                    if (!$clients->update($id, $client['nom'], $client['tel'])) {
+                    if (Client::update($id, $client['nom'], $client['tel'], $mail === '' ? null : strtolower($mail))) {
+                        Flight::redirect('/backoffice/clients');
+                        return;
+                    }
+                    if (Client::findById($id) === null) {
                         Flight::halt(404, 'Client introuvable.');
                         return;
                     }
-                    Flight::redirect('/backoffice/clients');
-                    return;
+                    $error = 'Une adresse e-mail vient d’être renseignée. Rechargez la page.';
                 } catch (PDOException $exception) {
-                    if ($exception->getCode() !== '23000' || strpos($exception->getMessage(), 'UNIQUE constraint failed: client.tel') === false) {
+                    if ($exception->getCode() !== '23000') {
                         throw $exception;
                     }
-                    $error = 'Ce numéro de téléphone est déjà utilisé par un autre client.';
+                    if (str_contains($exception->getMessage(), 'UNIQUE constraint failed: client.mail')) {
+                        $error = 'Cette adresse e-mail est déjà utilisée par un autre client.';
+                    } elseif (str_contains($exception->getMessage(), 'UNIQUE constraint failed: client.tel')) {
+                        $error = 'Ce numéro de téléphone est déjà utilisé par un autre client.';
+                    } else {
+                        throw $exception;
+                    }
                 }
             }
             Flight::response()->status(422);
         }
-        Flight::render('clients/edit', ['client' => $client, 'error' => $error]);
+        Flight::render('clients/edit', ['client' => $client, 'error' => $error, 'mail' => $mail, 'canSetMail' => $canSetMail]);
     }
 
     private static function authorize(bool $writing = false): bool

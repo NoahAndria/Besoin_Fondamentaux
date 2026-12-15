@@ -1,69 +1,54 @@
 <?php
 
-namespace app\repositories;
+namespace app\models;
 
+use Flight;
+use InvalidArgumentException;
 use PDO;
 
-class DepartRepository
+class Reservation
 {
-    private PDO $pdo;
+    public const TABLE = 'reservation';
 
-    public const SORTS = [
-        'date' => 'd.depart ASC',
-        'date_desc' => 'd.depart DESC',
-        'prix' => 'c.prix_ar ASC',
-        'prix_desc' => 'c.prix_ar DESC',
-    ];
+    public $id = null;
+    public $id_reserveur;
+    public $id_depart;
+    public $nombre_places = 1;
+    public $confirmation_token = null;
+    public $dateReservation;
+    public $statut = 'envoye';
 
-    private const DEPARTS = "
-        SELECT d.id, d.depart, c.label AS circuit, c.duree_estimee_minutes, c.prix_ar,
-               v.immatriculation, v.wifi, v.disponible, v.nombre_places, m.libelle AS marque, ca.label AS categorie,
-               MAX(0, v.nombre_places - COALESCE(
-                   (SELECT SUM(r.nombre_places) FROM reservation r WHERE r.id_depart = d.id AND r.statut = 'envoye'), 0
-               )) AS places_restantes,
-               d.depart > datetime('now', '+3 hours') AS a_venir,
-               (c.deleted_at IS NOT NULL OR v.deleted_at IS NOT NULL) AS archive
-        FROM circuit_vehicule d
-        JOIN circuit c ON c.id = d.id_circuit
-        JOIN vehicule v ON v.id = d.id_vehicule
-        JOIN marque m ON m.id = v.id_marque
-        JOIN categorie ca ON ca.id = v.id_categorie";
-
-    public function __construct(PDO $pdo)
+    public static function lister(): array
     {
-        $this->pdo = $pdo;
+        return Flight::db()->runQuery('SELECT * FROM reservation ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function findUpcoming(array $filters = []): array
+    public static function trouver(int $id): ?array
     {
-        $sql = self::DEPARTS . " WHERE d.depart > datetime('now', '+3 hours') AND v.disponible = 1";
-        $params = [];
-        foreach (['categorie' => 'v.id_categorie', 'circuit' => 'd.id_circuit'] as $field => $column) {
-            if (($filters[$field] ?? '') !== '') {
-                $sql .= ' AND ' . $column . ' = :' . $field;
-                $params[$field] = $filters[$field];
-            }
-        }
-        if (($filters['recherche'] ?? '') !== '') {
-            $sql .= " AND (c.label LIKE :recherche ESCAPE '!' OR m.libelle LIKE :recherche ESCAPE '!' OR v.immatriculation LIKE :recherche ESCAPE '!')";
-            $params['recherche'] = '%' . strtr($filters['recherche'], ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
-        }
-        $order = self::SORTS[$filters['tri'] ?? 'date'] ?? self::SORTS['date'];
-        $statement = $this->pdo->prepare($sql . ' ORDER BY ' . $order . ', d.depart ASC, d.id ASC');
-        $statement->execute($params);
-        return $statement->fetchAll(PDO::FETCH_ASSOC);
+        return Flight::db()->runQuery('SELECT * FROM reservation WHERE id = ?', [$id])->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
-    public function findById(string $id): ?array
+    public static function creer(array $data): int
     {
-        $statement = $this->pdo->prepare(self::DEPARTS . ' WHERE d.id = ?');
-        $statement->execute([$id]);
-        return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
+        $data = self::validerDonnees($data);
+        return (int) Flight::db()->insert('reservation', $data);
     }
 
-    public function reservationsForClient(int $clientId): array
+    public static function modifier(int $id, array $data): bool
     {
-        $statement = $this->pdo->prepare("
+        $data = self::validerDonnees($data);
+        return Flight::db()->update('reservation', $data, 'id = ?', [$id]) > 0;
+    }
+
+    public static function supprimer(int $id): bool
+    {
+        return Flight::db()->delete('reservation', 'id = ?', [$id]) > 0;
+    }
+
+    public static function reservationsForClient(int $clientId): array
+    {
+        $pdo = Flight::db();
+        $statement = $pdo->prepare("
             SELECT r.id, r.id_depart, r.nombre_places, r.dateReservation, r.statut,
                    d.depart, c.label AS circuit, ca.label AS categorie
             FROM reservation r
@@ -78,9 +63,10 @@ class DepartRepository
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function findAllReservations(): array
+    public static function findAllReservations(): array
     {
-        return $this->pdo->query("
+        $pdo = Flight::db();
+        return $pdo->query("
             SELECT r.id, r.nombre_places, r.dateReservation, r.statut,
                    cl.nom, cl.tel, d.depart, c.label AS circuit, v.immatriculation
             FROM reservation r
@@ -93,9 +79,10 @@ class DepartRepository
     }
 
     // shortcut: booking prices are not stored, snapshot unit prices when historical revenue must remain fixed.
-    public function dashboardStats(): array
+    public static function dashboardStats(): array
     {
-        return $this->pdo->query("
+        $pdo = Flight::db();
+        return $pdo->query("
             SELECT COUNT(*) AS total_reservations,
                    COUNT(CASE WHEN date(r.dateReservation) = date('now', '+3 hours') THEN 1 END) AS reservations_du_jour,
                    COALESCE(SUM(CASE WHEN r.statut = 'envoye' THEN r.nombre_places * c.prix_ar ELSE 0 END), 0) AS chiffre_affaires,
@@ -106,17 +93,19 @@ class DepartRepository
         ")->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function cancelReservation(string $id): bool
+    public static function cancelReservation(string $id): bool
     {
-        $statement = $this->pdo->prepare("UPDATE reservation SET statut = 'annule' WHERE id = ?");
+        $pdo = Flight::db();
+        $statement = $pdo->prepare("UPDATE reservation SET statut = 'annule' WHERE id = ?");
         $statement->execute([$id]);
         return $statement->rowCount() > 0;
     }
 
-    public function reserve(string $id, int $clientId, int $places, string $token): bool
+    public static function reserve(string $id, int $clientId, int $places, string $token): bool
     {
+        $pdo = Flight::db();
         // SQLite sérialise les écritures. Le contrôle et l'insertion partagent la même instruction.
-        $statement = $this->pdo->prepare("
+        $statement = $pdo->prepare("
             INSERT INTO reservation (id_reserveur, id_depart, nombre_places, confirmation_token, dateReservation)
             SELECT :client, d.id, :places, :token, datetime('now', '+3 hours')
             FROM circuit_vehicule d
@@ -139,12 +128,31 @@ class DepartRepository
         }
 
         // Une confirmation répétée après la première insertion redirige vers la même réservation.
-        $statement = $this->pdo->prepare("
+        $statement = $pdo->prepare("
             SELECT 1 FROM reservation
             WHERE confirmation_token = ? AND id_reserveur = ? AND id_depart = ? AND nombre_places = ?
                 AND statut = 'envoye'
         ");
         $statement->execute([$token, $clientId, $id, $places]);
         return (bool) $statement->fetchColumn();
+    }
+
+    private static function validerDonnees(array $data): array
+    {
+        $columns = get_class_vars(self::class);
+        unset($columns['id']);
+        if (!$data || array_diff_key($data, $columns)) {
+            throw new InvalidArgumentException('Fournissez des champs du modèle, sans id.');
+        }
+        foreach ($data as $column => $value) {
+            if ($value !== null && !is_scalar($value)) {
+                throw new InvalidArgumentException('Chaque valeur doit être scalaire ou null.');
+            }
+            // SimplePdo lie les booléens comme des chaînes ; SQLite attend 0 ou 1.
+            if (is_bool($value)) {
+                $data[$column] = (int) $value;
+            }
+        }
+        return $data;
     }
 }

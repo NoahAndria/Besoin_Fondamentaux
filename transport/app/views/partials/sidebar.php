@@ -7,7 +7,10 @@ if (in_array($currentPath, ['/admin-page', '/user-page'], true)) {
 }
 $navigation = [];
 if ($backofficeUser['role'] === 'ADMIN') {
-    $navigation['Administration'] = ['/backoffice/dashboard' => 'Dashboard', '/admin/users' => 'Users'];
+    $navigation['Administration'] = [
+        '/backoffice/dashboard' => 'Dashboard', '/admin/users' => 'Users',
+        '/admin/journal' => 'Journal d’audit',
+    ];
 }
 $navigation['Exploitation'] = [
     '/backoffice/reservations' => 'Réservations', '/backoffice/clients' => 'Clients',

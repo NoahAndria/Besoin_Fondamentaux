@@ -17,13 +17,14 @@
                 <div class="table-scroll">
                     <table>
                         <thead>
-                            <tr><th scope="col">Nom</th><th scope="col">Téléphone</th><th scope="col">Action</th></tr>
+                            <tr><th scope="col">Nom</th><th scope="col">Téléphone</th><th scope="col">Adresse e-mail</th><th scope="col">Action</th></tr>
                         </thead>
                         <tbody>
                             <?php foreach ($clients as $client): ?>
                                 <tr>
                                     <td><?= htmlspecialchars($client['nom'], ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><?= htmlspecialchars($client['tel'], ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td><?= htmlspecialchars($client['mail'] ?? 'À renseigner', ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><a class="button button-success" href="/backoffice/clients/<?= htmlspecialchars($client['id'], ENT_QUOTES, 'UTF-8') ?>/edit" aria-label="Modifier <?= htmlspecialchars($client['nom'], ENT_QUOTES, 'UTF-8') ?>">Modifier</a></td>
                                 </tr>
                             <?php endforeach; ?>

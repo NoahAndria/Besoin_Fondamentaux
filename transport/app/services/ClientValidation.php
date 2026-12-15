@@ -16,6 +16,16 @@ class ClientValidation
             : 'Saisissez un nom de 1 à ' . $maxLength . ' caractères.';
     }
 
+    public static function mailError(string $mail): ?string
+    {
+        if ($mail === '') {
+            return 'Saisissez votre adresse e-mail.';
+        }
+        return strlen($mail) > 254 || filter_var($mail, FILTER_VALIDATE_EMAIL) === false
+            ? 'Saisissez une adresse e-mail valide.'
+            : null;
+    }
+
     public static function newPasswordError($password): ?string
     {
         if (!is_string($password) || preg_match('/\A[^\x00]{8,}\z/u', $password) !== 1) {
@@ -24,10 +34,12 @@ class ClientValidation
         return strlen($password) > 72 ? 'Utilisez au maximum 72 octets pour ce mot de passe.' : null;
     }
 
-    public static function phoneFormatError(string $tel): ?string
+    public static function confirmationError($new, $confirmation): ?string
     {
-        return strlen($tel) <= 40 && preg_match('/\A\+?[0-9 ().-]*[0-9][0-9 ().-]*\z/', $tel) === 1
-            ? null
-            : 'Saisissez un numéro de téléphone valide.';
+        if (!is_string($confirmation) || $confirmation === '') {
+            return 'Saisissez de nouveau votre nouveau mot de passe.';
+        }
+        return $new !== $confirmation ? 'Les deux nouveaux mots de passe doivent être identiques.' : null;
     }
+
 }

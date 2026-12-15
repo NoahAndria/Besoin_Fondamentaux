@@ -2,7 +2,7 @@
 
 namespace app\controllers;
 
-use app\repositories\ClientRepository;
+use app\models\Client;
 use app\services\ClientAuthService;
 use app\services\ClientValidation;
 use Flight;
@@ -30,9 +30,8 @@ class ClientProfileController
                 'tel' => $tel === null || strlen($client['tel']) > 40 ? 'Saisissez un numéro de téléphone valide.' : null,
             ]);
             if (!$errors) {
-                $clients = new ClientRepository(Flight::db());
                 try {
-                    if (!$clients->update((string) $client['id'], $client['nom'], $tel)) {
+                    if (!Client::update((string) $client['id'], $client['nom'], $tel)) {
                         Flight::halt(404, 'Profil introuvable.');
                         return;
                     }
@@ -67,11 +66,10 @@ class ClientProfileController
             $errors = array_filter([
                 'current_password' => !is_string($old) || $old === '' ? 'Saisissez votre mot de passe actuel.' : null,
                 'new_password' => ClientValidation::newPasswordError($new),
-                'confirm_password' => self::confirmationError($new, $confirmation),
+                'confirm_password' => ClientValidation::confirmationError($new, $confirmation),
             ]);
-            $clients = new ClientRepository(Flight::db());
             $id = (string) $_SESSION['client']['id'];
-            $hash = $clients->findPasswordHash($id);
+            $hash = Client::findPasswordHash($id);
             if ($hash === null) {
                 Flight::halt(404, 'Profil introuvable.');
                 return;
@@ -80,7 +78,7 @@ class ClientProfileController
                 $errors['current_password'] = 'Le mot de passe actuel est incorrect.';
             }
             if (!$errors) {
-                if ($clients->updatePassword($id, $hash, password_hash($new, PASSWORD_DEFAULT))) {
+                if (Client::updatePassword($id, $hash, password_hash($new, PASSWORD_DEFAULT))) {
                     session_regenerate_id(true);
                     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
                     self::saved('Votre mot de passe a été mis à jour.');
@@ -91,14 +89,6 @@ class ClientProfileController
             Flight::response()->status(422);
         }
         Flight::render('client/password', ['errors' => $errors]);
-    }
-
-    private static function confirmationError($new, $confirmation): ?string
-    {
-        if (!is_string($confirmation) || $confirmation === '') {
-            return 'Saisissez de nouveau votre nouveau mot de passe.';
-        }
-        return $new !== $confirmation ? 'Les deux nouveaux mots de passe doivent être identiques.' : null;
     }
 
     private static function saved(string $notice): void

@@ -20,8 +20,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 if (isset($_SESSION['user'])) {
-    $users = new app\repositories\UserRepository($app->db());
-    $user = $users->findActiveById($_SESSION['user']['id']);
+    $user = app\models\User::findActiveById($_SESSION['user']['id']);
     if ($user) {
         $_SESSION['user'] = $user;
     } else {
@@ -30,8 +29,7 @@ if (isset($_SESSION['user'])) {
     }
 }
 if (isset($_SESSION['client'])) {
-    $clients = new app\repositories\ClientRepository($app->db());
-    $client = $clients->findById($_SESSION['client']['id']);
+    $client = app\models\Client::findById($_SESSION['client']['id']);
     if ($client) {
         $_SESSION['client'] = $client;
     } else {

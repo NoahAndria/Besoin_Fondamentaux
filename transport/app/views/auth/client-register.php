@@ -12,8 +12,11 @@ require __DIR__ . '/../partials/client-field-errors.php';
             <label for="name">Nom</label>
             <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required value="<?= $escape($name) ?>" <?= $invalidField('name') ?>>
             <?php $fieldError('name'); ?>
+            <label for="mail">Adresse e-mail</label>
+            <input id="mail" name="mail" type="email" autocomplete="username" maxlength="254" required value="<?= $escape($mail) ?>" <?= $invalidField('mail') ?>>
+            <?php $fieldError('mail'); ?>
             <label for="tel">Numéro de téléphone</label>
-            <input id="tel" name="tel" type="tel" autocomplete="username" maxlength="40" pattern="\+?[0-9 .\(\)\-]{7,40}" required value="<?= $escape($tel) ?>" <?= $invalidField('tel') ?>>
+            <input id="tel" name="tel" type="tel" autocomplete="tel" maxlength="40" pattern="\+?[0-9 .\(\)\-]{7,40}" required value="<?= $escape($tel) ?>" <?= $invalidField('tel') ?>>
             <?php $fieldError('tel'); ?>
             <label for="password">Mot de passe <small>8 caractères minimum</small></label>
             <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required <?= $invalidField('password') ?>>

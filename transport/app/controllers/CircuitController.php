@@ -2,7 +2,7 @@
 
 namespace app\controllers;
 
-use app\repositories\CircuitRepository;
+use app\models\Circuit;
 use Flight;
 use PDOException;
 
@@ -13,8 +13,7 @@ class CircuitController
         if (!self::authorize()) {
             return;
         }
-        $circuits = new CircuitRepository(Flight::db());
-        Flight::render('circuits/index', ['circuits' => $circuits->findAll()]);
+        Flight::render('circuits/index', ['circuits' => Circuit::findAll()]);
     }
 
     public static function create(): void
@@ -27,14 +26,29 @@ class CircuitController
         self::form($id);
     }
 
+    public static function delete(string $id): void
+    {
+        if (!self::authorize(true)) {
+            return;
+        }
+        if (Flight::request()->data->confirm !== '1') {
+            Flight::halt(422, 'Confirmez la suppression pour continuer.');
+            return;
+        }
+        if (!Circuit::archiver($id)) {
+            Flight::halt(404, 'Élément introuvable.');
+            return;
+        }
+        Flight::redirect('/backoffice/circuits');
+    }
+
     private static function form(?string $id = null): void
     {
         $writing = Flight::request()->method === 'POST';
         if (!self::authorize($writing)) {
             return;
         }
-        $circuits = new CircuitRepository(Flight::db());
-        $circuit = $id === null ? ['label' => '', 'duree_estimee_minutes' => '', 'prix_ar' => ''] : $circuits->findById($id);
+        $circuit = $id === null ? ['label' => '', 'duree_estimee_minutes' => '', 'prix_ar' => ''] : Circuit::findById($id);
         if ($circuit === null) {
             Flight::halt(404, 'Circuit introuvable.');
             return;
@@ -52,8 +66,8 @@ class CircuitController
             } else {
                 try {
                     if ($id === null) {
-                        $circuits->create($circuit['label'], $duration, $price);
-                    } elseif (!$circuits->update($id, $circuit['label'], $duration, $price)) {
+                        Circuit::creer(['label' => $circuit['label'], 'duree_estimee_minutes' => $duration, 'prix_ar' => $price]);
+                    } elseif (!Circuit::update($id, $circuit['label'], $duration, $price)) {
                         Flight::halt(404, 'Circuit introuvable.');
                         return;
                     }

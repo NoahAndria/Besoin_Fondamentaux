@@ -1,6 +1,7 @@
 <?php
 
 use flight\debug\tracy\TracyExtensionLoader;
+use flight\database\SimplePdo;
 use Tracy\Debugger;
 
 Debugger::enable(null, PROJECT_ROOT . '/app/log');
@@ -9,7 +10,7 @@ if (Debugger::$showBar && PHP_SAPI !== 'cli' && class_exists(TracyExtensionLoade
     new TracyExtensionLoader($app);
 }
 
-$app->register('db', PDO::class, [
+$app->register('db', SimplePdo::class, [
     'sqlite:' . $config['database']['path'],
     null,
     null,

@@ -23,12 +23,11 @@ foreach ([$savedSession, $adminSession] as $session) {
     assert($status === 200 && strpos($body, 'Toyota') !== false && strpos($body, 'Simple') !== false);
 }
 $_SESSION = $savedSession;
-$vehicules = new app\repositories\VehiculeRepository($db);
-$original = $vehicules->findById('1');
+$original = app\models\Vehicule::findById('1');
 $assignments = $db->query('SELECT * FROM circuit_vehicule WHERE id_vehicule = 1')->fetchAll(PDO::FETCH_ASSOC);
 $reservationQuery = 'SELECT r.* FROM reservation r JOIN circuit_vehicule d ON d.id = r.id_depart WHERE d.id_vehicule = 1';
 $reservations = $db->query($reservationQuery)->fetchAll(PDO::FETCH_ASSOC);
-$count = count($vehicules->findAll());
+$count = count(app\models\Vehicule::findAll());
 $valid = ['immatriculation' => 'BUS-NEW-05', 'id_marque' => '2', 'id_categorie' => '1', 'wifi' => '0', 'disponible' => '1', 'nombre_places' => '16'];
 foreach (['/backoffice/vehicules/create', '/backoffice/vehicules/1/edit'] as $url) {
     assert(request('POST', $url, $valid)[0] === 403);
@@ -44,33 +43,33 @@ foreach ([['immatriculation' => '   '], ['immatriculation' => ['bad']], ['immatr
     foreach (['/backoffice/vehicules/create', '/backoffice/vehicules/1/edit'] as $url) {
         assert(request('POST', $url, array_replace($valid, $invalid) + ['csrf_token' => $_SESSION['csrf_token']])[0] === 422);
     }
-    assert(count($vehicules->findAll()) === $count && $vehicules->findById('1') === $original);
+    assert(count(app\models\Vehicule::findAll()) === $count && app\models\Vehicule::findById('1') === $original);
 }
 assert(request('POST', '/backoffice/vehicules/create', ['csrf_token' => $_SESSION['csrf_token']])[0] === 422);
 $duplicate = array_replace($valid, ['immatriculation' => strtolower($original['immatriculation'])]);
 $response = request('POST', '/backoffice/vehicules/create', $duplicate + ['csrf_token' => $_SESSION['csrf_token']]);
 assert($response[0] === 422 && strpos($response[2], 'Un véhicule porte déjà cette immatriculation.') !== false);
-assert(count($vehicules->findAll()) === $count);
+assert(count(app\models\Vehicule::findAll()) === $count);
 
 $response = request('POST', '/backoffice/vehicules/create', array_replace($valid, ['immatriculation' => '  ' . $valid['immatriculation'] . '  ']) + ['csrf_token' => $_SESSION['csrf_token']]);
 assert($response[0] === 303 && $response[1]['Location'] === '/backoffice/vehicules');
 $newId = (string) $db->lastInsertId();
-assert(count($vehicules->findAll()) === $count + 1);
-assert($vehicules->findById($newId) === ['id' => (int) $newId, 'immatriculation' => 'BUS-NEW-05', 'id_marque' => 2, 'id_categorie' => 1, 'wifi' => 0, 'disponible' => 1, 'nombre_places' => 16]);
+assert(count(app\models\Vehicule::findAll()) === $count + 1);
+assert(app\models\Vehicule::findById($newId) === ['id' => (int) $newId, 'immatriculation' => 'BUS-NEW-05', 'id_marque' => 2, 'id_categorie' => 1, 'wifi' => 0, 'disponible' => 1, 'nombre_places' => 16]);
 $body = request('GET', '/backoffice/vehicules/' . $newId . '/edit')[2];
 assert(strpos($body, 'value="BUS-NEW-05"') !== false && strpos($body, 'value="2" selected>Toyota') !== false);
 assert(strpos($body, 'action="/backoffice/vehicules/' . $newId . '/edit"') !== false);
 $response = request('POST', '/backoffice/vehicules/1/edit', array_replace($valid, ['immatriculation' => 'bus-new-05']) + ['csrf_token' => $_SESSION['csrf_token']]);
-assert($response[0] === 422 && $vehicules->findById('1') === $original);
+assert($response[0] === 422 && app\models\Vehicule::findById('1') === $original);
 
 $edited = ['immatriculation' => '<script>alert(1)</script>', 'id_marque' => '3', 'id_categorie' => '2', 'wifi' => '0', 'disponible' => '0', 'nombre_places' => '18'];
 $response = request('POST', '/backoffice/vehicules/1/edit', array_replace($edited, ['nombre_places' => '1']) + ['csrf_token' => $_SESSION['csrf_token']]);
-assert($response[0] === 422 && $vehicules->findById('1') === $original);
+assert($response[0] === 422 && app\models\Vehicule::findById('1') === $original);
 foreach ([1, 2] as $attempt) {
     $response = request('POST', '/backoffice/vehicules/1/edit', $edited + ['csrf_token' => $_SESSION['csrf_token']]);
     assert($response[0] === 303 && $response[1]['Location'] === '/backoffice/vehicules');
 }
-assert($vehicules->findById('1') === ['id' => 1, 'immatriculation' => $edited['immatriculation'], 'id_marque' => 3, 'id_categorie' => 2, 'wifi' => 0, 'disponible' => 0, 'nombre_places' => 18]);
+assert(app\models\Vehicule::findById('1') === ['id' => 1, 'immatriculation' => $edited['immatriculation'], 'id_marque' => 3, 'id_categorie' => 2, 'wifi' => 0, 'disponible' => 0, 'nombre_places' => 18]);
 foreach (['/backoffice/vehicules', '/backoffice/vehicules/1/edit'] as $url) {
     $body = request('GET', $url)[2];
     assert(strpos($body, '&lt;script&gt;alert(1)&lt;/script&gt;') !== false && strpos($body, '<script>') === false);

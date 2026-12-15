@@ -2,7 +2,9 @@
 
 namespace app\controllers;
 
-use app\repositories\VehiculeRepository;
+use app\models\Categorie;
+use app\models\Marque;
+use app\models\Vehicule;
 use Flight;
 use PDOException;
 
@@ -13,8 +15,7 @@ class VehiculeController
         if (!self::authorize()) {
             return;
         }
-        $vehicules = new VehiculeRepository(Flight::db());
-        Flight::render('vehicules/index', ['vehicules' => $vehicules->findAll()]);
+        Flight::render('vehicules/index', ['vehicules' => Vehicule::findAll()]);
     }
 
     public static function create(): void
@@ -27,22 +28,37 @@ class VehiculeController
         self::form($id);
     }
 
+    public static function delete(string $id): void
+    {
+        if (!self::authorize(true)) {
+            return;
+        }
+        if (Flight::request()->data->confirm !== '1') {
+            Flight::halt(422, 'Confirmez la suppression pour continuer.');
+            return;
+        }
+        if (!Vehicule::archiver($id)) {
+            Flight::halt(404, 'Élément introuvable.');
+            return;
+        }
+        Flight::redirect('/backoffice/vehicules');
+    }
+
     private static function form(?string $id = null): void
     {
         $writing = Flight::request()->method === 'POST';
         if (!self::authorize($writing)) {
             return;
         }
-        $vehicules = new VehiculeRepository(Flight::db());
         $vehicule = $id === null
             ? ['immatriculation' => '', 'id_marque' => '', 'id_categorie' => '', 'wifi' => '0', 'disponible' => '1', 'nombre_places' => '']
-            : $vehicules->findById($id);
+            : Vehicule::findById($id);
         if ($vehicule === null) {
             Flight::halt(404, 'Véhicule introuvable.');
             return;
         }
-        $marques = $vehicules->findMarques();
-        $categories = $vehicules->findCategories();
+        $marques = Marque::findAll();
+        $categories = Categorie::findAll();
         $error = '';
         if ($writing) {
             foreach (['immatriculation', 'id_marque', 'id_categorie', 'wifi', 'disponible', 'nombre_places'] as $field) {
@@ -62,15 +78,18 @@ class VehiculeController
             } else {
                 try {
                     if ($id === null) {
-                        $vehicules->create($vehicule['immatriculation'], $marque, $category, $vehicule['wifi'], $vehicule['disponible'], $places);
+                        Vehicule::creer([
+                            'immatriculation' => $vehicule['immatriculation'], 'id_marque' => $marque, 'id_categorie' => $category,
+                            'wifi' => $vehicule['wifi'], 'disponible' => $vehicule['disponible'], 'nombre_places' => $places,
+                        ]);
                         Flight::redirect('/backoffice/vehicules');
                         return;
                     }
-                    if ($vehicules->update($id, $vehicule['immatriculation'], $marque, $category, $vehicule['wifi'], $vehicule['disponible'], $places)) {
+                    if (Vehicule::update($id, $vehicule['immatriculation'], $marque, $category, $vehicule['wifi'], $vehicule['disponible'], $places)) {
                         Flight::redirect('/backoffice/vehicules');
                         return;
                     }
-                    if ($vehicules->findById($id) === null) {
+                    if (Vehicule::findById($id) === null) {
                         Flight::halt(404, 'Véhicule introuvable.');
                         return;
                     }

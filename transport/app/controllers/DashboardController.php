@@ -2,7 +2,7 @@
 
 namespace app\controllers;
 
-use app\repositories\DepartRepository;
+use app\models\Reservation;
 use Flight;
 
 class DashboardController
@@ -18,7 +18,6 @@ class DashboardController
             Flight::halt(403, 'Accès réservé à l’administrateur.');
             return;
         }
-        $departs = new DepartRepository(Flight::db());
-        Flight::render('admin/dashboard', ['stats' => $departs->dashboardStats()]);
+        Flight::render('admin/dashboard', ['stats' => Reservation::dashboardStats()]);
     }
 }
