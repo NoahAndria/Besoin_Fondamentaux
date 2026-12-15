@@ -2,25 +2,25 @@
 
 namespace app\api\v1;
 
+use app\api\Reponse;
 use app\models\Reservation;
-use Flight;
 
 class ReservationControllerV1
 {
     public static function lister(): void
     {
-        $liste = Reservation::lister();
-        Flight::json($liste);
+        Reponse::ok(Reservation::lister());
     }
 
-    public static function lire(int $id): void
+    public static function lire(string $id): void
     {
-        $reservation = Reservation::trouver($id);
+        $id = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $reservation = $id === false ? null : Reservation::trouver($id);
         if ($reservation === null) {
-            Flight::json(['error' => 'Réservation introuvable.'], 404);
+            Reponse::erreur('Réservation introuvable.', 404);
             return;
         }
 
-        Flight::json($reservation);
+        Reponse::ok($reservation);
     }
 }

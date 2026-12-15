@@ -68,6 +68,7 @@ function request(string $method, string $url, array $data = []): array
 
 Flight::map('db', function () use (&$db) { return $db; });
 
+require __DIR__ . '/api.php';
 require __DIR__ . '/clients.php';
 require __DIR__ . '/client-profile.php';
 require __DIR__ . '/password-reset.php';
