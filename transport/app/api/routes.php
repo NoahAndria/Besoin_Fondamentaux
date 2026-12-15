@@ -13,6 +13,11 @@ Flight::map('notFound', function () {
 });
 
 Flight::group('/api/v1', function () {
-    Flight::route('GET /reservations',      [ReservationControllerV1::class, 'lister']);
-    Flight::route('GET /reservations/@id',  [ReservationControllerV1::class, 'lire']);
+    foreach (['/commandes', '/reservations'] as $ressource) {
+        $router->get($ressource, [ReservationControllerV1::class, 'lister']);
+        $router->get($ressource . '/@id', [ReservationControllerV1::class, 'lire']);
+        $router->post($ressource, [ReservationControllerV1::class, 'creer']);
+        $router->put($ressource . '/@id', [ReservationControllerV1::class, 'modifier']);
+        $router->delete($ressource . '/@id', [ReservationControllerV1::class, 'supprimer']);
+    }
 });
