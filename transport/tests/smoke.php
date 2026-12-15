@@ -3,6 +3,7 @@
 require __DIR__ . '/../vendor/autoload.php';
 
 ob_start();
+require __DIR__ . '/models.php';
 session_save_path(sys_get_temp_dir());
 session_start(['use_cookies' => false, 'cache_limiter' => '']);
 
