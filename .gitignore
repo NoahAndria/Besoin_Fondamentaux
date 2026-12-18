@@ -3,3 +3,4 @@ tasky/vendor/
 transport/sql/tasky.db
 transport/inbox-simulation/*.html
 transport/inbox-simulation/.reset-*
+trasport/tests/

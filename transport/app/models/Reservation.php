@@ -56,6 +56,25 @@ class Reservation
         return (int) $statement->fetchColumn();
     }
 
+    public static function listerAvecDetails(?string $statut = null, ?int $limite = null, int $decalage = 0): array
+    {
+        $reservations = self::lister($statut, $limite, $decalage);
+        if (!$reservations) {
+            return [];
+        }
+
+        // shortcut: le tarif est celui du circuit actuel, stocker le prix réservé pour figer l'historique.
+        return Flight::db()->runQuery('
+            SELECT r.id, cl.nom AS client, r.nombre_places, c.prix_ar, r.statut, r.dateReservation
+            FROM reservation r
+            JOIN client cl ON cl.id = r.id_reserveur
+            JOIN circuit_vehicule d ON d.id = r.id_depart
+            JOIN circuit c ON c.id = d.id_circuit
+            WHERE r.id IN(?)
+            ORDER BY r.id
+        ', [array_column($reservations, 'id')])->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public static function trouver(int $id): ?array
     {
         return Flight::db()->runQuery('SELECT * FROM reservation WHERE id = ?', [$id])->fetch(PDO::FETCH_ASSOC) ?: null;
