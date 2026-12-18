@@ -18,7 +18,3 @@ Old values sur les formulaires en cas d'erreur
 Message d'erreur pres du champ concerne
 Validation cote serveur
 Indicateur de chargement
-
-chaque route est rattachee a un controller 
-au lieu de faire des requetes sql dedans , utiliser les methodes dans le ou les modeles concernes (implementer les metohdes si non existantes)
-Modifiez ensuite vos routes web pour qu'elles appellent ce modèle.
