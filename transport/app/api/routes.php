@@ -13,6 +13,9 @@ Flight::map('notFound', function () {
 });
 
 Flight::group('/api/v1', function () {
-    Flight::route('GET /reservations',      [ReservationControllerV1::class, 'lister']);
-    Flight::route('GET /reservations/@id',  [ReservationControllerV1::class, 'lire']);
+    Flight::route("GET /reservations", [ReservationControllerV1::class, 'lister']);
+    Flight::route("GET /reservations/@id", [ReservationControllerV1::class, 'lire']);
+    Flight::route("POST /reservations", [ReservationControllerV1::class, 'creer']);
+    Flight::route("PUT /reservations/@id", [ReservationControllerV1::class, 'modifier']);
+    Flight::route("DELETE /reservations/@id", [ReservationControllerV1::class, 'supprimer']);
 });
