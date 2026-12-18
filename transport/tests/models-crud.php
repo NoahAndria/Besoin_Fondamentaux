@@ -98,6 +98,28 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
         assert(app\models\Reservation::trouver($ids['Reservation'])['statut'] === 'envoye');
         assert(app\models\Reservation::trouver($ids['Reservation'])['nombre_places'] === 1);
+        $reservationData = $cases['Reservation'][0]($ids);
+        $cancelledId = app\models\Reservation::creer($reservationData + ['statut' => 'annule']);
+        $thirdId = app\models\Reservation::creer($reservationData);
+        $reservations = app\models\Reservation::lister();
+        assert(array_column($reservations, 'id') === [$ids['Reservation'], $cancelledId, $thirdId]);
+        assert(app\models\Reservation::compter() === 3);
+        assert(app\models\Reservation::compter('envoye') === 2);
+        assert(app\models\Reservation::compter('annule') === 1);
+        assert(app\models\Reservation::lister('annule') === [$reservations[1]]);
+        assert(app\models\Reservation::lister(null, 1, 1) === [$reservations[1]]);
+        assert(app\models\Reservation::lister('envoye', 1, 1) === [$reservations[2]]);
+        assert(app\models\Reservation::lister(null, null, 2) === $reservations);
+        assert(app\models\Reservation::lister(null, 0) === []);
+        assert(app\models\Reservation::lister(null, 1, 3) === []);
+        foreach (['', 'inconnu', "envoye' OR 1=1 --"] as $statut) {
+            assert(app\models\Reservation::lister($statut) === []);
+            assert(app\models\Reservation::compter($statut) === 0);
+        }
+        $expectException(InvalidArgumentException::class, fn() => app\models\Reservation::lister(null, -1));
+        $expectException(InvalidArgumentException::class, fn() => app\models\Reservation::lister(null, 1, -1));
+        assert(app\models\Reservation::supprimer($cancelledId));
+        assert(app\models\Reservation::supprimer($thirdId));
         assert(app\models\Vehicule::trouver($ids['Vehicule'])['wifi'] === 0);
         assert(app\models\Vehicule::trouver($ids['Vehicule'])['disponible'] === 1);
         assert(preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\z/',
@@ -115,6 +137,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
         assert(app\models\Task::supprimer($ids['Task']));
         assert(app\models\TaskDetail::trouver($ids['TaskDetail']) === null);
         assert(app\models\Reservation::supprimer($ids['Reservation']));
+        assert(app\models\Reservation::compter() === 0);
         assert(app\models\Client::supprimer($ids['Client']));
         assert(app\models\PasswordResetToken::trouver($ids['PasswordResetToken']) === null);
         assert($db->query('PRAGMA foreign_key_check')->fetchAll() === []);

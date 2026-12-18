@@ -18,9 +18,42 @@ class Reservation
     public $dateReservation;
     public $statut = 'envoye';
 
-    public static function lister(): array
+    public static function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
-        return Flight::db()->runQuery('SELECT * FROM reservation ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        if (($limite !== null && $limite < 0) || $decalage < 0) {
+            throw new InvalidArgumentException('La limite et le décalage doivent être positifs ou nuls.');
+        }
+
+        $sql = 'SELECT * FROM reservation';
+        $params = [];
+        if ($statut !== null) {
+            $sql .= ' WHERE statut = :statut';
+            $params['statut'] = $statut;
+        }
+        $sql .= ' ORDER BY id';
+        if ($limite !== null) {
+            $sql .= ' LIMIT :limite OFFSET :decalage';
+            $params['limite'] = $limite;
+            $params['decalage'] = $decalage;
+        }
+
+        $statement = Flight::db()->prepare($sql);
+        $statement->execute($params);
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function compter(?string $statut = null): int
+    {
+        $sql = 'SELECT COUNT(*) FROM reservation';
+        $params = [];
+        if ($statut !== null) {
+            $sql .= ' WHERE statut = :statut';
+            $params['statut'] = $statut;
+        }
+
+        $statement = Flight::db()->prepare($sql);
+        $statement->execute($params);
+        return (int) $statement->fetchColumn();
     }
 
     public static function trouver(int $id): ?array

@@ -11,7 +11,7 @@ class ReservationControllerV1
 {
     public static function lister(): void
     {
-        Flight::json(array_map([self::class, 'donneesPubliques'], Reservation::lister()));
+        Flight::json(array_map([ReservationPresentateurV1::class, 'donneesPubliques'], Reservation::lister()));
     }
 
     public static function lire(string $id): void
@@ -23,7 +23,7 @@ class ReservationControllerV1
             return;
         }
 
-        Flight::json(self::donneesPubliques($reservation));
+        Flight::json(ReservationPresentateurV1::donneesPubliques($reservation));
     }
 
     public static function creer(): void
@@ -42,7 +42,7 @@ class ReservationControllerV1
 
         $reservation = Reservation::trouver($id) ?? ['id' => $id];
         Flight::response()->header('Location', "/api/v1/commandes/$id");
-        Flight::json(self::donneesPubliques($reservation), 201);
+        Flight::json(ReservationPresentateurV1::donneesPubliques($reservation), 201);
     }
 
     public static function modifier(string $id): void
@@ -114,11 +114,5 @@ class ReservationControllerV1
         }
 
         Reponse::erreur('Données de réservation invalides', 400);
-    }
-
-    private static function donneesPubliques(array $reservation): array
-    {
-        unset($reservation['confirmation_token']);
-        return $reservation;
     }
 }
